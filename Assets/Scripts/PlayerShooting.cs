@@ -26,12 +26,14 @@ public class PlayerShooting : MonoBehaviour
     private float nextFireTime;
     private TeamMember teamMember;
     private Animator animator;
+    private BlizzAimController blizzAimController;
 
     void Start()
     {
         teamMember = GetComponent<TeamMember>();
-
         animator = GetComponentInChildren<Animator>();
+
+        blizzAimController = GetComponent<BlizzAimController>();
     }
 
     void Update()
@@ -90,6 +92,12 @@ public class PlayerShooting : MonoBehaviour
                 targetPoint = hit.point;
             }
         }
+        // Use Blizz's landing marker as the snowball target.
+        if (blizzAimController != null &&
+            projectilePrefab.GetComponent<SnowballProjectile>() != null)
+        {
+            targetPoint = blizzAimController.TargetPoint;
+        }
 
         Vector3 toTarget = targetPoint - firePoint.position;
 
@@ -104,17 +112,36 @@ public class PlayerShooting : MonoBehaviour
             Quaternion.LookRotation(shootDirection)
         );
 
-        Projectile projectile =
-            bullet.GetComponent<Projectile>();
 
-        if (projectile != null)
+        SnowballProjectile snowball =
+            bullet.GetComponent<SnowballProjectile>();
+
+        if (snowball != null)
         {
-            projectile.Initialize(
-                shootDirection,
+           
+
+            snowball.Initialize(
+                targetPoint,
                 teamMember.teamID,
                 transform
             );
         }
+        else
+        {
+            // Preserve support for ordinary projectiles.
+            Projectile projectile =
+                bullet.GetComponent<Projectile>();
+
+            if (projectile != null)
+            {
+                projectile.Initialize(
+                    shootDirection,
+                    teamMember.teamID,
+                    transform
+                );
+            }
+        }
+
     }
 
     private void OnGUI()
