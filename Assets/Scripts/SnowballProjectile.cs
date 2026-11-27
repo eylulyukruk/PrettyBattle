@@ -1,5 +1,6 @@
 
 using UnityEngine;
+using System.Collections.Generic;
 
 public class SnowballProjectile : MonoBehaviour
 {
@@ -15,6 +16,15 @@ public class SnowballProjectile : MonoBehaviour
 
     private int ownerTeamID;
     private Transform owner;
+
+    [Header("Explosion")]
+    public float explosionRadius = 2f;
+    public float explosionDamage = 15f;
+
+    [Header("Slow Effect")]
+    [Range(0f, 1f)] public float slowPercent = 0.25f;
+    public float slowDuration = 1.5f;
+
 
     public void Initialize(
         Vector3 targetPoint,
@@ -58,6 +68,7 @@ public class SnowballProjectile : MonoBehaviour
 
         if (movement.sqrMagnitude > 0.000001f)
         {
+
             RaycastHit[] hits = Physics.RaycastAll(
                 transform.position,
                 movement.normalized,
@@ -65,6 +76,11 @@ public class SnowballProjectile : MonoBehaviour
                 ~0,
                 QueryTriggerInteraction.Ignore
             );
+
+            System.Array.Sort(
+            hits,
+            (a, b) => a.distance.CompareTo(b.distance)
+             );
 
             foreach (RaycastHit hit in hits)
             {
@@ -75,8 +91,7 @@ public class SnowballProjectile : MonoBehaviour
                     continue;
                 }
 
-                // Collision response will be added next.
-                Destroy(gameObject);
+                Explode(hit.point);
                 return;
             }
         }
@@ -84,4 +99,54 @@ public class SnowballProjectile : MonoBehaviour
         transform.position = nextPosition;
         elapsedTime = nextTime;
     }
+
+    private void Explode(Vector3 explosionPosition)
+    {
+        Collider[] colliders = Physics.OverlapSphere(
+            explosionPosition,
+            explosionRadius,
+            ~0,
+            QueryTriggerInteraction.Ignore
+        );
+
+        HashSet<Health> damagedTargets = new HashSet<Health>();
+
+        foreach (Collider collider in colliders)
+        {
+            TeamMember targetTeam =
+                collider.GetComponentInParent<TeamMember>();
+
+            Health targetHealth =
+                collider.GetComponentInParent<Health>();
+
+            if (targetTeam == null || targetHealth == null)
+                continue;
+
+            // Never damage teammates or the shooter.
+            if (targetTeam.teamID == ownerTeamID)
+                continue;
+
+            if (owner != null &&
+                targetHealth.transform.IsChildOf(owner))
+                continue;
+
+
+            if (damagedTargets.Add(targetHealth))
+            {
+                targetHealth.TakeDamage(explosionDamage);
+
+                MovementSlowEffect slowEffect =
+                    targetHealth.GetComponent<MovementSlowEffect>();
+
+                if (slowEffect != null)
+                {
+                    slowEffect.ApplySlow(slowPercent, slowDuration);
+                }
+            }
+
+        }
+
+        Destroy(gameObject);
+    }
+
 }
