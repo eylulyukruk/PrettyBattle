@@ -12048,6 +12048,7 @@ GameObject:
   - component: {fileID: 275557869}
   - component: {fileID: 275557868}
   - component: {fileID: 275557867}
+  - component: {fileID: 275557875}
   m_Layer: 0
   m_Name: EnemyBot3
   m_TagString: Untagged
@@ -12219,6 +12220,18 @@ Transform:
   - {fileID: 546560643}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &275557875
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 275557866}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c50da0f48c59b10419f6152704c73540, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MovementSlowEffect
 --- !u!1 &277567113
 GameObject:
   m_ObjectHideFlags: 0
@@ -26143,6 +26156,7 @@ GameObject:
   - component: {fileID: 606648896}
   - component: {fileID: 606648895}
   - component: {fileID: 606648894}
+  - component: {fileID: 606648902}
   m_Layer: 0
   m_Name: EnemyBot1
   m_TagString: Untagged
@@ -26314,6 +26328,18 @@ Transform:
   - {fileID: 1353702164}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &606648902
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 606648893}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c50da0f48c59b10419f6152704c73540, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MovementSlowEffect
 --- !u!1 &610567084
 GameObject:
   m_ObjectHideFlags: 0
@@ -51204,6 +51230,7 @@ GameObject:
   - component: {fileID: 1236436524}
   - component: {fileID: 1236436523}
   - component: {fileID: 1236436522}
+  - component: {fileID: 1236436530}
   m_Layer: 0
   m_Name: EnemyBot2
   m_TagString: Untagged
@@ -51375,6 +51402,18 @@ Transform:
   - {fileID: 765106517}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1236436530
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1236436521}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c50da0f48c59b10419f6152704c73540, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MovementSlowEffect
 --- !u!1 &1241653647
 GameObject:
   m_ObjectHideFlags: 0
