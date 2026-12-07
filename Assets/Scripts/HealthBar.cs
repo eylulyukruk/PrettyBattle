@@ -1,11 +1,15 @@
 
 using UnityEngine;
 using UnityEngine.UI;
+using TMPro;
 
 public class HealthBar : MonoBehaviour
 {
+    [Header("UI References")]
     public Image fillImage;
+    public TMP_Text healthText;
 
+    [Header("Team Colors")]
     public Color blueTeamColor =
         new Color(0.25f, 0.65f, 1f);
 
@@ -48,10 +52,23 @@ public class HealthBar : MonoBehaviour
 
     private void UpdateHealthBar()
     {
-        if (health == null || fillImage == null)
+        if (health == null)
             return;
 
-        fillImage.fillAmount =
-            health.HealthPercentage;
+        // Update health bar fill.
+        if (fillImage != null)
+        {
+            fillImage.fillAmount =
+                health.HealthPercentage;
+        }
+
+        // Update numeric health display.
+        if (healthText != null)
+        {
+            healthText.text =
+                Mathf.CeilToInt(
+                    health.CurrentHealth
+                ).ToString();
+        }
     }
 }

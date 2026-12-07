@@ -13,6 +13,18 @@ public class PlayerShooting : MonoBehaviour
     public float fireRate = 0.3f;
     public float aimDistance = 100f;
 
+    [Header("Ammo System")]
+    [Min(1)] public int maxAmmo = 6;
+    [Min(0.1f)] public float ammoRechargeTime = 1.5f;
+
+    public int CurrentAmmo => currentAmmo;
+    public int MaxAmmo => Mathf.Max(1, maxAmmo);
+
+    public float AmmoRechargeProgress =>
+        currentAmmo >= MaxAmmo
+            ? 1f
+            : Mathf.Clamp01(rechargeTimer / Mathf.Max(0.1f, ammoRechargeTime));
+
     [Header("Aiming")]
     public LayerMask aimLayers = ~(1 << 2);
 
@@ -24,6 +36,9 @@ public class PlayerShooting : MonoBehaviour
     public Color crosshairColor = Color.white;
 
     private float nextFireTime;
+    private int currentAmmo;
+    private float rechargeTimer;
+
     private TeamMember teamMember;
     private Animator animator;
     private BlizzAimController blizzAimController;
@@ -32,12 +47,16 @@ public class PlayerShooting : MonoBehaviour
     {
         teamMember = GetComponent<TeamMember>();
         animator = GetComponentInChildren<Animator>();
-
         blizzAimController = GetComponent<BlizzAimController>();
+
+        currentAmmo = MaxAmmo;
+        rechargeTimer = 0f;
     }
 
     private void Update()
     {
+        UpdateAmmoRecharge();
+
         if (Mouse.current == null ||
             playerCamera == null ||
             firePoint == null ||
@@ -48,7 +67,8 @@ public class PlayerShooting : MonoBehaviour
         }
 
         if (Mouse.current.leftButton.isPressed &&
-            Time.time >= nextFireTime)
+            Time.time >= nextFireTime &&
+            currentAmmo > 0)
         {
             if (animator != null)
             {
@@ -59,8 +79,42 @@ public class PlayerShooting : MonoBehaviour
         }
     }
 
+    private void UpdateAmmoRecharge()
+    {
+        if (currentAmmo >= MaxAmmo)
+        {
+            rechargeTimer = 0f;
+            return;
+        }
+
+        rechargeTimer += Time.deltaTime;
+
+        float interval = Mathf.Max(0.1f, ammoRechargeTime);
+
+        while (rechargeTimer >= interval &&
+               currentAmmo < MaxAmmo)
+        {
+            rechargeTimer -= interval;
+            currentAmmo++;
+        }
+
+        if (currentAmmo >= MaxAmmo)
+        {
+            rechargeTimer = 0f;
+        }
+    }
+
     public void Shoot()
     {
+        if (currentAmmo <= 0 ||
+            playerCamera == null ||
+            firePoint == null ||
+            projectilePrefab == null ||
+            teamMember == null)
+        {
+            return;
+        }
+
         // Aim from the center of the camera.
         Ray ray = playerCamera.ViewportPointToRay(
             new Vector3(0.5f, 0.5f, 0f)
@@ -93,7 +147,7 @@ public class PlayerShooting : MonoBehaviour
             }
         }
 
-        // Blizz's snowball uses its landing marker as the target.
+        // Blizz uses its snowball landing marker.
         if (blizzAimController != null &&
             blizzAimController.isActiveAndEnabled &&
             projectilePrefab.GetComponent<SnowballProjectile>() != null)
@@ -110,14 +164,12 @@ public class PlayerShooting : MonoBehaviour
 
         Vector3 shootDirection = toTarget.normalized;
 
-        // Spawn the selected character's projectile.
         GameObject bullet = Instantiate(
             projectilePrefab,
             firePoint.position,
             Quaternion.LookRotation(shootDirection)
         );
 
-        // 1. Blizz: curved snowball projectile.
         SnowballProjectile snowball =
             bullet.GetComponent<SnowballProjectile>();
 
@@ -129,7 +181,6 @@ public class PlayerShooting : MonoBehaviour
                 transform
             );
         }
-        // 2. Lumi: straight-moving energy projectile.
         else if (bullet.TryGetComponent<LumiEnergyBolt>(
             out LumiEnergyBolt energyBolt))
         {
@@ -138,7 +189,6 @@ public class PlayerShooting : MonoBehaviour
                 transform
             );
         }
-        // 3. Standard projectile.
         else
         {
             Projectile projectile =
@@ -153,6 +203,9 @@ public class PlayerShooting : MonoBehaviour
                 );
             }
         }
+
+        // Spend ammo only when a projectile is created.
+        currentAmmo--;
     }
 
     private void OnGUI()
@@ -176,7 +229,6 @@ public class PlayerShooting : MonoBehaviour
 
         Texture2D pixel = Texture2D.whiteTexture;
 
-        // Left line.
         GUI.DrawTexture(
             new Rect(
                 centerX - gap - size,
@@ -187,7 +239,6 @@ public class PlayerShooting : MonoBehaviour
             pixel
         );
 
-        // Right line.
         GUI.DrawTexture(
             new Rect(
                 centerX + gap,
@@ -198,7 +249,6 @@ public class PlayerShooting : MonoBehaviour
             pixel
         );
 
-        // Upper line.
         GUI.DrawTexture(
             new Rect(
                 centerX - thickness * 0.5f,
@@ -209,7 +259,6 @@ public class PlayerShooting : MonoBehaviour
             pixel
         );
 
-        // Lower line.
         GUI.DrawTexture(
             new Rect(
                 centerX - thickness * 0.5f,
