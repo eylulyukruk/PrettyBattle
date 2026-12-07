@@ -28,7 +28,7 @@ public class PlayerShooting : MonoBehaviour
     private Animator animator;
     private BlizzAimController blizzAimController;
 
-    void Start()
+    private void Start()
     {
         teamMember = GetComponent<TeamMember>();
         animator = GetComponentInChildren<Animator>();
@@ -36,7 +36,7 @@ public class PlayerShooting : MonoBehaviour
         blizzAimController = GetComponent<BlizzAimController>();
     }
 
-    void Update()
+    private void Update()
     {
         if (Mouse.current == null ||
             playerCamera == null ||
@@ -48,7 +48,7 @@ public class PlayerShooting : MonoBehaviour
         }
 
         if (Mouse.current.leftButton.isPressed &&
-    Time.time >= nextFireTime)
+            Time.time >= nextFireTime)
         {
             if (animator != null)
             {
@@ -61,7 +61,7 @@ public class PlayerShooting : MonoBehaviour
 
     public void Shoot()
     {
-        // Ray starts at the center of the camera.
+        // Aim from the center of the camera.
         Ray ray = playerCamera.ViewportPointToRay(
             new Vector3(0.5f, 0.5f, 0f)
         );
@@ -92,8 +92,10 @@ public class PlayerShooting : MonoBehaviour
                 targetPoint = hit.point;
             }
         }
-        // Use Blizz's landing marker as the snowball target.
+
+        // Blizz's snowball uses its landing marker as the target.
         if (blizzAimController != null &&
+            blizzAimController.isActiveAndEnabled &&
             projectilePrefab.GetComponent<SnowballProjectile>() != null)
         {
             targetPoint = blizzAimController.TargetPoint;
@@ -102,33 +104,43 @@ public class PlayerShooting : MonoBehaviour
         Vector3 toTarget = targetPoint - firePoint.position;
 
         if (toTarget.sqrMagnitude < 0.0001f)
+        {
             return;
+        }
 
         Vector3 shootDirection = toTarget.normalized;
 
+        // Spawn the selected character's projectile.
         GameObject bullet = Instantiate(
             projectilePrefab,
             firePoint.position,
             Quaternion.LookRotation(shootDirection)
         );
 
-
+        // 1. Blizz: curved snowball projectile.
         SnowballProjectile snowball =
             bullet.GetComponent<SnowballProjectile>();
 
         if (snowball != null)
         {
-           
-
             snowball.Initialize(
                 targetPoint,
                 teamMember.teamID,
                 transform
             );
         }
+        // 2. Lumi: straight-moving energy projectile.
+        else if (bullet.TryGetComponent<LumiEnergyBolt>(
+            out LumiEnergyBolt energyBolt))
+        {
+            energyBolt.Initialize(
+                teamMember.teamID,
+                transform
+            );
+        }
+        // 3. Standard projectile.
         else
         {
-            // Preserve support for ordinary projectiles.
             Projectile projectile =
                 bullet.GetComponent<Projectile>();
 
@@ -141,7 +153,6 @@ public class PlayerShooting : MonoBehaviour
                 );
             }
         }
-
     }
 
     private void OnGUI()

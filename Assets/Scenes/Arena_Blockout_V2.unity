@@ -19035,14 +19035,42 @@ PrefabInstance:
       objectReference: {fileID: 9100000, guid: fe13371b96627154a86471bfceed3502, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: 8906967945254221296, guid: 8b8e19f548843754a9d08de9ae307049, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1452889504}
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 8b8e19f548843754a9d08de9ae307049, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 424548083}
   m_SourcePrefab: {fileID: 100100000, guid: 8b8e19f548843754a9d08de9ae307049, type: 3}
 --- !u!4 &424548080 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 8b8e19f548843754a9d08de9ae307049, type: 3}
   m_PrefabInstance: {fileID: 424548079}
   m_PrefabAsset: {fileID: 0}
+--- !u!4 &424548081 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 8906967945254221296, guid: 8b8e19f548843754a9d08de9ae307049, type: 3}
+  m_PrefabInstance: {fileID: 424548079}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &424548082 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 8b8e19f548843754a9d08de9ae307049, type: 3}
+  m_PrefabInstance: {fileID: 424548079}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &424548083
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 424548082}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 28eff80a35fa48741a1e6d96b4d2ec5e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LumiShootEvent
 --- !u!4 &424901051 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 7616664476675964578, guid: 66f2e851acea268478d72e0f9f78b2d7, type: 3}
@@ -60897,6 +60925,37 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 3d93c23f2d978ae478fd674e01561ab1, type: 3}
+--- !u!1 &1452889503
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1452889504}
+  m_Layer: 0
+  m_Name: LumiFirePoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1452889504
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1452889503}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0.7071068, z: 0, w: 0.7071068}
+  m_LocalPosition: {x: 0.005004, y: -0.000009, z: 0.00321}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 424548081}
+  m_LocalEulerAnglesHint: {x: 0, y: 90, z: 0}
 --- !u!1 &1452904444
 GameObject:
   m_ObjectHideFlags: 0
@@ -61246,7 +61305,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1454806267}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9b74d64a6c567c5468d1b6a668b8179d, type: 3}
   m_Name: 
@@ -61303,15 +61362,15 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1454806267}
-  m_Enabled: 0
+  m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: abb2841d9cb6b8a4a90b5c279f9ab017, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerShooting
   playerCamera: {fileID: 330585545}
-  firePoint: {fileID: 1767394656}
-  projectilePrefab: {fileID: 5104269942457207961, guid: d3dfc7ade0aa10842978f19a06a93164, type: 3}
-  fireRate: 0.8
+  firePoint: {fileID: 1452889504}
+  projectilePrefab: {fileID: 3586089574741996226, guid: c2c675fade838c04e9caf4af90bbf617, type: 3}
+  fireRate: 0.3
   aimDistance: 100
   aimLayers:
     serializedVersion: 2
