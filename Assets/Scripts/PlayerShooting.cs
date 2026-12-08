@@ -40,12 +40,14 @@ public class PlayerShooting : MonoBehaviour
     private float rechargeTimer;
 
     private TeamMember teamMember;
+    private Health health;
     private Animator animator;
     private BlizzAimController blizzAimController;
 
     private void Start()
     {
         teamMember = GetComponent<TeamMember>();
+        health = GetComponent<Health>();
         animator = GetComponentInChildren<Animator>();
         blizzAimController = GetComponent<BlizzAimController>();
 
@@ -206,6 +208,11 @@ public class PlayerShooting : MonoBehaviour
 
         // Spend ammo only when a projectile is created.
         currentAmmo--;
+
+        if (health != null)
+        {
+            health.NotifyShotFired();
+        }
     }
 
     private void OnGUI()
