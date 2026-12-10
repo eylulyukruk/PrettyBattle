@@ -90,7 +90,7 @@ namespace PrettyBattle.AgentTools
 
             string packedAssetPath = $"{texturesSubDir}/T_{assetName}_MetallicSmoothness.png";
             string packedFullPath = Path.Combine(projectRoot, packedAssetPath.Replace('/', Path.DirectorySeparatorChar));
-            PackMetallicSmoothnessPng(metallicFull, roughnessFull, packedFullPath);
+            PackMetallicSmoothnessPng(metallicFull, roughnessFull, packedFullPath, maxTextureSize);
             AssetDatabase.ImportAsset(packedAssetPath, ImportAssetOptions.ForceSynchronousImport);
             ConfigureTextureImporter(packedAssetPath, TextureImporterType.Default, sRGB: false, maxTextureSize: maxTextureSize, alphaFromInput: true);
             sb.AppendLine($"Packed Metallic/Smoothness: {packedAssetPath}");
@@ -314,6 +314,61 @@ namespace PrettyBattle.AgentTools
             return sb.ToString();
         }
 
+        /// <summary>
+        /// Replaces any BoxColliders on a prefab root with an explicit list of non-overlapping BoxColliders
+        /// (flat float array of [cx, cy, cz, sx, sy, sz] tuples) — e.g., 2-Box L-shaped compound colliders for corner walls.
+        /// </summary>
+        public static string SetCompoundBoxColliders(string prefabPath, float[] boxes)
+        {
+            if (boxes == null || boxes.Length == 0 || boxes.Length % 6 != 0)
+            {
+                throw new ArgumentException("boxes must be a non-empty float array with length divisible by 6 (cx,cy,cz,sx,sy,sz).");
+            }
+
+            var sb = new StringBuilder();
+            sb.AppendLine($"=== SetCompoundBoxColliders: {prefabPath} ({boxes.Length / 6} boxes) ===");
+
+            GameObject contents = PrefabUtility.LoadPrefabContents(prefabPath);
+            if (contents == null)
+            {
+                throw new InvalidOperationException($"Failed to load prefab contents at {prefabPath}");
+            }
+
+            try
+            {
+                foreach (var existing in contents.GetComponents<Collider>())
+                {
+                    UnityEngine.Object.DestroyImmediate(existing);
+                }
+
+                int count = boxes.Length / 6;
+                for (int i = 0; i < count; i++)
+                {
+                    int o = i * 6;
+                    var bc = contents.AddComponent<BoxCollider>();
+                    bc.isTrigger = false;
+                    bc.center = new Vector3(boxes[o], boxes[o + 1], boxes[o + 2]);
+                    bc.size = new Vector3(boxes[o + 3], boxes[o + 4], boxes[o + 5]);
+                    sb.AppendLine($"  Box[{i}]: center={bc.center:F4}, size={bc.size:F4}, isTrigger={bc.isTrigger}");
+                }
+
+                bool saved;
+                PrefabUtility.SaveAsPrefabAsset(contents, prefabPath, out saved);
+                if (!saved)
+                {
+                    throw new InvalidOperationException($"Failed to save prefab after setting compound colliders: {prefabPath}");
+                }
+                sb.AppendLine($"Prefab saved: {prefabPath}");
+            }
+            finally
+            {
+                PrefabUtility.UnloadPrefabContents(contents);
+            }
+
+            AssetDatabase.SaveAssets();
+            return sb.ToString();
+        }
+
         public static string InspectBatch(string[] names)
         {
             var sb = new StringBuilder();
@@ -421,7 +476,7 @@ namespace PrettyBattle.AgentTools
             ti.SaveAndReimport();
         }
 
-        static void PackMetallicSmoothnessPng(string metallicFullPath, string roughnessFullPath, string outputPngFullPath)
+        static void PackMetallicSmoothnessPng(string metallicFullPath, string roughnessFullPath, string outputPngFullPath, int maxTextureSize = 2048)
         {
             byte[] mBytes = File.ReadAllBytes(metallicFullPath);
             byte[] rBytes = File.ReadAllBytes(roughnessFullPath);
@@ -442,20 +497,58 @@ namespace PrettyBattle.AgentTools
                         $"Metallic ({mTex.width}x{mTex.height}) and Roughness ({rTex.width}x{rTex.height}) dimensions do not match.");
                 }
 
-                int w = mTex.width;
-                int h = mTex.height;
+                int srcW = mTex.width;
+                int srcH = mTex.height;
                 Color32[] mPixels = mTex.GetPixels32();
                 Color32[] rPixels = rTex.GetPixels32();
-                Color32[] outPixels = new Color32[mPixels.Length];
 
-                for (int i = 0; i < outPixels.Length; i++)
+                int step = 1;
+                while (maxTextureSize > 0 && ((srcW / step) > maxTextureSize || (srcH / step) > maxTextureSize) && ((srcW % (step * 2)) == 0) && ((srcH % (step * 2)) == 0))
                 {
-                    byte metallic = mPixels[i].r;
-                    byte smoothness = (byte)(255 - rPixels[i].r);
-                    outPixels[i] = new Color32(metallic, 0, 0, smoothness);
+                    step *= 2;
                 }
 
-                outTex = new Texture2D(w, h, TextureFormat.RGBA32, false, true);
+                int outW = srcW / step;
+                int outH = srcH / step;
+                Color32[] outPixels = new Color32[outW * outH];
+
+                if (step == 1)
+                {
+                    for (int i = 0; i < outPixels.Length; i++)
+                    {
+                        byte metallic = mPixels[i].r;
+                        byte smoothness = (byte)(255 - rPixels[i].r);
+                        outPixels[i] = new Color32(metallic, 0, 0, smoothness);
+                    }
+                }
+                else
+                {
+                    int blockArea = step * step;
+                    for (int y = 0; y < outH; y++)
+                    {
+                        for (int x = 0; x < outW; x++)
+                        {
+                            int sumM = 0;
+                            int sumR = 0;
+                            for (int dy = 0; dy < step; dy++)
+                            {
+                                int rowOffset = (y * step + dy) * srcW + (x * step);
+                                for (int dx = 0; dx < step; dx++)
+                                {
+                                    int idx = rowOffset + dx;
+                                    sumM += mPixels[idx].r;
+                                    sumR += rPixels[idx].r;
+                                }
+                            }
+                            byte metallic = (byte)((sumM + blockArea / 2) / blockArea);
+                            byte roughness = (byte)((sumR + blockArea / 2) / blockArea);
+                            byte smoothness = (byte)(255 - roughness);
+                            outPixels[y * outW + x] = new Color32(metallic, 0, 0, smoothness);
+                        }
+                    }
+                }
+
+                outTex = new Texture2D(outW, outH, TextureFormat.RGBA32, false, true);
                 outTex.SetPixels32(outPixels);
                 outTex.Apply(false, false);
 
