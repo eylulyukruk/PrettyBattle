@@ -6,11 +6,20 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Scenes/SampleScene.unity
-    guid: 99c9720ab356a0642a771bea13969a05
+    path: Assets/Scenes/MainMenu.unity
+    guid: 59ef5b07597304842b5c1bd0e89ba362
+  - enabled: 1
+    path: Assets/Scenes/CharacterSelection.unity
+    guid: 3894a6527820423428253819b33ded59
+  - enabled: 1
+    path: Assets/Scenes/Arena_CrystalGarden.unity
+    guid: 9289dc58ebd2e1042bcae6a5325fd055
   - enabled: 1
     path: Assets/Scenes/KnockoutArena.unity
     guid: 4c911e1311ec2b046b8fedcb0f14dbd8
+  - enabled: 1
+    path: Assets/Scenes/SampleScene.unity
+    guid: 99c9720ab356a0642a771bea13969a05
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0
