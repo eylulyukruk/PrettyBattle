@@ -48,9 +48,12 @@ namespace PrettyBattle.UI
         [SerializeField] private TMP_Text attackNameText;
         [SerializeField] private TMP_Text attackDescriptionText;
 
-        [Header("Visual Colors")]
-        [SerializeField] private Color activeCardBorderColor = new Color(0.24f, 0.92f, 0.96f, 1f);
-        [SerializeField] private Color inactiveCardBorderColor = new Color(0.22f, 0.30f, 0.52f, 1f);
+        [Header("Visual Colors & Button Sprites")]
+        [SerializeField] private Color lumiActiveBorderColor = new Color(1.00f, 0.36f, 0.80f, 1f);
+        [SerializeField] private Color blizzActiveBorderColor = new Color(0.20f, 0.86f, 1.00f, 1f);
+        [SerializeField] private Color inactiveCardBorderColor = new Color(0.24f, 0.30f, 0.60f, 1f);
+        [SerializeField] private Sprite selectButtonSprite;
+        [SerializeField] private Sprite selectedButtonSprite;
         [SerializeField] private Color rangeBarFilledColor = new Color(1.00f, 0.80f, 0.16f, 1f);
         [SerializeField] private Color rangeBarEmptyColor = new Color(0.24f, 0.28f, 0.44f, 0.9f);
 
@@ -74,8 +77,8 @@ namespace PrettyBattle.UI
             if (nextFighterButton != null) nextFighterButton.onClick.AddListener(OnCycleFighter);
             if (selectConfirmButton != null) selectConfirmButton.onClick.AddListener(OnConfirmSelection);
 
-            if (fighterCountText != null) fighterCountText.text = "2 / 3 Savaşçı";
-            if (levelText != null) levelText.text = $"Lv. {GameSessionData.PlayerLevel}";
+            if (fighterCountText != null) fighterCountText.text = "2 OF 3 AVAILABLE";
+            if (levelText != null) levelText.text = $"LV. {GameSessionData.PlayerLevel}";
             if (xpText != null) xpText.text = $"{GameSessionData.PlayerXp} / {GameSessionData.PlayerMaxXp} XP";
 
             RefreshView();
@@ -114,14 +117,26 @@ namespace PrettyBattle.UI
 
             if (lumiSelectedBadge != null) lumiSelectedBadge.SetActive(selected == FighterId.Lumi);
             if (blizzSelectedBadge != null) blizzSelectedBadge.SetActive(selected == FighterId.Blizz);
-            if (lumiCardOutline != null) lumiCardOutline.color = viewedFighter == FighterId.Lumi ? activeCardBorderColor : inactiveCardBorderColor;
-            if (blizzCardOutline != null) blizzCardOutline.color = viewedFighter == FighterId.Blizz ? activeCardBorderColor : inactiveCardBorderColor;
+            if (lumiCardOutline != null) lumiCardOutline.color = viewedFighter == FighterId.Lumi ? lumiActiveBorderColor : inactiveCardBorderColor;
+            if (blizzCardOutline != null) blizzCardOutline.color = viewedFighter == FighterId.Blizz ? blizzActiveBorderColor : inactiveCardBorderColor;
 
             bool isCurrentlySelected = viewedFighter == selected;
             if (selectConfirmLabel != null)
-                selectConfirmLabel.text = isCurrentlySelected ? "SEÇİLDİ" : "SEÇ";
+            {
+                selectConfirmLabel.text = isCurrentlySelected ? "SELECTED" : "SELECT";
+                selectConfirmLabel.rectTransform.anchoredPosition = new Vector2(isCurrentlySelected ? 22f : 0f, 3f);
+            }
             if (selectCheckIcon != null)
                 selectCheckIcon.SetActive(isCurrentlySelected);
+            if (selectConfirmButton != null)
+            {
+                var btnImg = selectConfirmButton.GetComponent<Image>();
+                if (btnImg != null)
+                {
+                    if (isCurrentlySelected && selectedButtonSprite != null) btnImg.sprite = selectedButtonSprite;
+                    else if (!isCurrentlySelected && selectButtonSprite != null) btnImg.sprite = selectButtonSprite;
+                }
+            }
 
             if (fighterNameText != null) fighterNameText.text = meta.DisplayName;
             if (fighterRoleText != null) fighterRoleText.text = meta.Role;

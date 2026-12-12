@@ -89,8 +89,12 @@ namespace PrettyBattle.UI
             foreach (var anim in modelRoot.GetComponentsInChildren<Animator>(true))
             {
                 anim.fireEvents = false;
+                anim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
                 if (anim.isActiveAndEnabled && anim.runtimeAnimatorController != null)
                 {
+                    if (anim.layerCount > 1)
+                        anim.SetLayerWeight(1, 0f);
+
                     foreach (var p in anim.parameters)
                     {
                         if (p.type == AnimatorControllerParameterType.Float && p.name == "Speed")
@@ -98,6 +102,9 @@ namespace PrettyBattle.UI
                         else if (p.type == AnimatorControllerParameterType.Trigger && (p.name == "Shoot" || p.name == "Jump"))
                             anim.ResetTrigger(p.name);
                     }
+
+                    if (anim.HasState(0, Animator.StringToHash("Blizz_Armature|Blizz_Idle")))
+                        anim.Play("Blizz_Armature|Blizz_Idle", 0, 0f);
                 }
             }
         }

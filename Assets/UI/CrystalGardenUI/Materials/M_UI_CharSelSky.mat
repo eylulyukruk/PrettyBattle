@@ -27,24 +27,24 @@ Material:
     m_Floats:
     - _CloudCoverage: 0.48
     - _CloudDomeCurvature: 0.22
-    - _CloudOpacity: 0.72
+    - _CloudOpacity: 0.76
     - _CloudScale: 1.45
     - _CloudSoftness: 0.26
     - _HorizonExponent: 0.55
     - _SunHaloIntensity: 0.22
     - _SunSize: 0.032
     m_Colors:
-    - _CloudLitColor: {r: 0.98, g: 0.94, b: 1, a: 1}
-    - _CloudShadowColor: {r: 0.7, g: 0.62, b: 0.96, a: 1}
+    - _CloudLitColor: {r: 1, g: 0.92, b: 0.98, a: 1}
+    - _CloudShadowColor: {r: 0.52, g: 0.44, b: 0.82, a: 1}
     - _CloudWindSpeed: {r: 0.008, g: 0.004, b: 0, a: 0}
     - _FallbackSunDir: {r: -0.649, g: 0.743, b: -0.162, a: 0}
-    - _HorizonColor: {r: 0.84, g: 0.72, b: 1, a: 1}
-    - _HorizonWarmTint: {r: 0.98, g: 0.8, b: 0.98, a: 1}
-    - _LowerMistColor: {r: 0.66, g: 0.58, b: 0.96, a: 1}
-    - _MidSkyColor: {r: 0.62, g: 0.54, b: 0.98, a: 1}
-    - _NadirColor: {r: 0.48, g: 0.42, b: 0.86, a: 1}
+    - _HorizonColor: {r: 0.92, g: 0.68, b: 0.9, a: 1}
+    - _HorizonWarmTint: {r: 0.62, g: 0.84, b: 1, a: 1}
+    - _LowerMistColor: {r: 0.46, g: 0.38, b: 0.78, a: 1}
+    - _MidSkyColor: {r: 0.44, g: 0.36, b: 0.84, a: 1}
+    - _NadirColor: {r: 0.26, g: 0.22, b: 0.56, a: 1}
     - _SunDiskColor: {r: 1.75, g: 1.58, b: 1.22, a: 1}
     - _SunGlowColor: {r: 1, g: 0.93, b: 0.76, a: 1}
-    - _ZenithColor: {r: 0.42, g: 0.38, b: 0.92, a: 1}
+    - _ZenithColor: {r: 0.24, g: 0.19, b: 0.62, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

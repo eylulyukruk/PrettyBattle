@@ -77,8 +77,8 @@ namespace PrettyBattle.UI
         public void RefreshUI()
         {
             if (playerNameText != null) playerNameText.text = GameSessionData.PlayerName;
-            if (playerLevelText != null) playerLevelText.text = $"Lv. {GameSessionData.PlayerLevel}";
-            if (playerXpText != null) playerXpText.text = $"{GameSessionData.PlayerXp} / {GameSessionData.PlayerMaxXp}";
+            if (playerLevelText != null) playerLevelText.text = $"LV. {GameSessionData.PlayerLevel}";
+            if (playerXpText != null) playerXpText.text = $"{GameSessionData.PlayerXp} / {GameSessionData.PlayerMaxXp} XP";
             if (xpFillImage != null) xpFillImage.fillAmount = Mathf.Clamp01((float)GameSessionData.PlayerXp / GameSessionData.PlayerMaxXp);
 
             FighterMetadata meta = GameSessionData.GetMetadata(GameSessionData.SelectedFighter);

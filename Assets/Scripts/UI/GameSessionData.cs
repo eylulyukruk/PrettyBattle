@@ -133,17 +133,17 @@ namespace PrettyBattle.UI
                     {
                         Id = FighterId.Blizz,
                         DisplayName = "BLIZZ",
-                        Role = "Kontrol / Alan Hasarı",
-                        Description = "Kavisli kar toplarıyla alan hasarı veren ve rakipleri yavaşlatan taktiksel savaşçı.",
+                        Role = "AREA CONTROL",
+                        Description = "A tactical fighter who uses explosive snowballs to damage and slow enemies.",
                         Health = 100,
-                        DamageLabel = "15 (Alan)",
+                        DamageLabel = "15 (AoE)",
                         MaxAmmo = 4,
-                        ReloadLabel = "2.0 sn",
-                        FireRateLabel = "0.8 sn",
+                        ReloadLabel = "2.0 s",
+                        FireRateLabel = "0.8 s",
                         RangeBars = 3,
                         RangeLabel = "18 m",
-                        AttackName = "Kar Topu Patlaması",
-                        AttackDescription = "18 m menzile fırlatılan, 2 m alanda 15 hasar verip rakipleri %25 yavaşlatan kar topu.",
+                        AttackName = "SNOWBALL BURST",
+                        AttackDescription = "Throws an explosive snowball that damages and slows nearby enemies.",
                         AccentColor = new Color(0.24f, 0.78f, 1.00f, 1f)
                     };
 
@@ -153,17 +153,17 @@ namespace PrettyBattle.UI
                     {
                         Id = FighterId.Lumi,
                         DisplayName = "LUMI",
-                        Role = "Keskin Nişancı",
-                        Description = "Uzaktan isabetli atışlar yapan, hızlı ve etkili bir enerji savaşçısı.",
+                        Role = "SHARPSHOOTER",
+                        Description = "A precise ranged fighter who fires fast energy projectiles.",
                         Health = 100,
                         DamageLabel = "25",
                         MaxAmmo = 6,
-                        ReloadLabel = "1.5 sn",
-                        FireRateLabel = "0.3 sn",
+                        ReloadLabel = "1.5 s",
+                        FireRateLabel = "0.3 s",
                         RangeBars = 5,
-                        RangeLabel = "Uzun",
-                        AttackName = "Enerji Mermisi",
-                        AttackDescription = "Düz ilerleyen, isabet ettiği rakibe 25 hasar veren hızlı enerji atışı.",
+                        RangeLabel = "Long",
+                        AttackName = "ENERGY BOLT",
+                        AttackDescription = "Fires a fast energy projectile that deals 25 damage on hit.",
                         AccentColor = new Color(0.95f, 0.25f, 0.64f, 1f)
                     };
             }
