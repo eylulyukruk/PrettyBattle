@@ -1,16 +1,35 @@
-
-using UnityEngine;
 using System.Collections.Generic;
+using UnityEngine;
 
 public class SnowballProjectile : MonoBehaviour
 {
     [Header("Trajectory")]
     public float gravity = -9.81f;
     public float arcHeight = 3f;
+    [Tooltip("Scales total snowball flight duration while preserving the exact curved arc shape (1.0 = original speed, 0.60 = 40% faster flight).")]
+    [Range(0.30f, 1.50f)]
+    public float flightDurationMultiplier = 0.60f;
     public float lifetime = 5f;
+    public float collisionRadius = 0.16f;
+    public LayerMask collisionMask = ~(1 << 2);
+
+    /// <summary>
+    /// Shared effective gravity used by BOTH BlizzAimController (preview/reticle) and
+    /// SnowballProjectile (real flight). Scaling gravity by 1/m^2 preserves the exact
+    /// parabolic arc geometry while multiplying flight duration by flightDurationMultiplier.
+    /// </summary>
+    public float EffectiveGravity
+    {
+        get
+        {
+            float m = Mathf.Clamp(flightDurationMultiplier, 0.30f, 1.50f);
+            return gravity / (m * m);
+        }
+    }
 
     private Vector3 startPosition;
     private Vector3 initialVelocity;
+    private float activeGravity;
     private float elapsedTime;
     private bool launched;
 
@@ -25,6 +44,14 @@ public class SnowballProjectile : MonoBehaviour
     [Range(0f, 1f)] public float slowPercent = 0.25f;
     public float slowDuration = 1.5f;
 
+    [Header("Impact VFX Materials")]
+    public Material impactRuneRingMat;
+    public Material impactSnowflakeMat;
+    public Material impactStarburstMat;
+    public Material impactSparkleMat;
+
+    [Header("Visual Polish")]
+    public float spinSpeed = 320f;
 
     public void Initialize(
         Vector3 targetPoint,
@@ -32,26 +59,35 @@ public class SnowballProjectile : MonoBehaviour
         Transform shooter)
     {
         startPosition = transform.position;
+        activeGravity = EffectiveGravity;
 
         initialVelocity =
             SnowballTrajectory.CalculateVelocity(
                 startPosition,
                 targetPoint,
                 arcHeight,
-                gravity
+                activeGravity
             );
 
         ownerTeamID = teamID;
         owner = shooter;
-
+        elapsedTime = 0f;
         launched = true;
+
         Destroy(gameObject, lifetime);
     }
 
-    void Update()
+    private void Update()
     {
         if (!launched)
             return;
+
+        // Clean up safely if the Knockout round has already ended
+        if (MatchManager.Instance != null && !MatchManager.Instance.IsCombatActive)
+        {
+            Destroy(gameObject);
+            return;
+        }
 
         float nextTime = elapsedTime + Time.deltaTime;
 
@@ -60,48 +96,79 @@ public class SnowballProjectile : MonoBehaviour
                 startPosition,
                 initialVelocity,
                 nextTime,
-                gravity
+                activeGravity
             );
 
-        Vector3 movement =
-            nextPosition - transform.position;
+        Vector3 movement = nextPosition - transform.position;
+        float dist = movement.magnitude;
 
-        if (movement.sqrMagnitude > 0.000001f)
+        if (dist > 0.0005f)
         {
+            Vector3 dir = movement / dist;
+            float rad = collisionRadius > 0.005f ? collisionRadius : SnowballTrajectory.DefaultCollisionRadius;
 
-            RaycastHit[] hits = Physics.RaycastAll(
+            // Exact same SphereCastAll collision check used by SnowballTrajectory.SimulateArc!
+            RaycastHit[] hits = Physics.SphereCastAll(
                 transform.position,
-                movement.normalized,
-                movement.magnitude,
-                ~0,
+                rad,
+                dir,
+                dist,
+                collisionMask,
                 QueryTriggerInteraction.Ignore
             );
 
-            System.Array.Sort(
-            hits,
-            (a, b) => a.distance.CompareTo(b.distance)
-             );
-
-            foreach (RaycastHit hit in hits)
+            if (hits != null && hits.Length > 0)
             {
-                if (owner != null &&
-                    (hit.collider.transform == owner ||
-                     hit.collider.transform.IsChildOf(owner)))
-                {
-                    continue;
-                }
+                System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
 
-                Explode(hit.point);
-                return;
+                foreach (RaycastHit hit in hits)
+                {
+                    if (hit.collider == null) continue;
+                    if (owner != null &&
+                        (hit.collider.transform == owner ||
+                         hit.collider.transform.IsChildOf(owner)))
+                    {
+                        continue;
+                    }
+                    if (hit.distance <= 0.0001f && hit.point == Vector3.zero)
+                        continue;
+
+                    Vector3 normal = hit.normal.sqrMagnitude > 0.001f ? hit.normal.normalized : Vector3.up;
+                    Explode(hit.point, normal);
+                    return;
+                }
             }
         }
 
         transform.position = nextPosition;
+        transform.Rotate(Vector3.right * (spinSpeed * Time.deltaTime), Space.Self);
         elapsedTime = nextTime;
     }
 
-    private void Explode(Vector3 explosionPosition)
+    private void Explode(Vector3 explosionPosition, Vector3 surfaceNormal)
     {
+        if (!launched)
+            return;
+        launched = false;
+
+        // Spawn crisp Ice AoE Impact VFX (visible & sized accurately to explosionRadius!)
+        BlizzFrostImpactVfx.Spawn(
+            explosionPosition,
+            surfaceNormal,
+            explosionRadius,
+            impactRuneRingMat,
+            impactSnowflakeMat,
+            impactStarburstMat,
+            impactSparkleMat
+        );
+
+        // Never apply gameplay damage or re-resolve rounds outside live combat
+        if (MatchManager.Instance != null && !MatchManager.Instance.IsCombatActive)
+        {
+            Destroy(gameObject);
+            return;
+        }
+
         Collider[] colliders = Physics.OverlapSphere(
             explosionPosition,
             explosionRadius,
@@ -127,9 +194,8 @@ public class SnowballProjectile : MonoBehaviour
                 continue;
 
             if (owner != null &&
-                targetHealth.transform.IsChildOf(owner))
+                (targetHealth.transform == owner || targetHealth.transform.IsChildOf(owner)))
                 continue;
-
 
             if (damagedTargets.Add(targetHealth))
             {
@@ -143,10 +209,8 @@ public class SnowballProjectile : MonoBehaviour
                     slowEffect.ApplySlow(slowPercent, slowDuration);
                 }
             }
-
         }
 
         Destroy(gameObject);
     }
-
 }
