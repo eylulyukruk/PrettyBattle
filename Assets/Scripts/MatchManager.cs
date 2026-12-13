@@ -1,190 +1,374 @@
-
+using System;
 using System.Collections;
+using System.Collections.Generic;
+using PrettyBattle.UI;
 using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.SceneManagement;
+
+public enum MatchPhase
+{
+    PreRoundCountdown,
+    CombatActive,
+    RoundResult,
+    MatchComplete
+}
+
+public enum RoundOutcome
+{
+    None,
+    BlueWin,
+    RedWin,
+    Draw
+}
 
 public class MatchManager : MonoBehaviour
 {
     public static MatchManager Instance { get; private set; }
 
+    public const int TargetRoundWins = 2;
+    public const float DefaultRoundDuration = 120f;
+    public const float LowTimeThreshold = 15f;
+
+    // Cross-round persistent match state (lives across round reloads, reset on new match / Main Menu)
     private static int blueRoundWins = 0;
     private static int redRoundWins = 0;
+    private static int currentRoundNumber = 1;
+    private static bool matchXpAwarded = false;
+    private static XpChangeSummary lastMatchXpSummary;
 
+    [Header("Timing")]
+    public float roundDuration = DefaultRoundDuration;
+    public float getReadyDuration = 0.75f;
+    public float countdownStepDuration = 0.70f;
+    public float battleBannerDuration = 0.50f;
+    public float roundResultDisplayDuration = 2.0f;
+    public float finalRoundBeatDuration = 1.25f;
+    public float healthTieTolerance = 0.5f;
+
+    // Public authoritative state
     public int BlueRoundWins => blueRoundWins;
     public int RedRoundWins => redRoundWins;
+    public int CurrentRoundNumber => currentRoundNumber;
+    public int CompletedRoundNumber => completedRoundNumber;
+    public MatchPhase CurrentPhase => currentPhase;
+    public RoundOutcome LastRoundOutcome => lastRoundOutcome;
+    public float RemainingRoundTime => remainingRoundTime;
+    public bool IsLowTime => currentPhase == MatchPhase.CombatActive && remainingRoundTime <= LowTimeThreshold;
+    public string CountdownLabel => countdownLabel;
 
-    public bool IsRoundOver => roundEnded;
-    public bool IsFinalResult => matchEnded;
-
-    // Health.cs uses this property.
-    public bool IsMatchOver => roundEnded;
-
+    public bool IsCombatActive => currentPhase == MatchPhase.CombatActive;
+    public bool IsRoundOver => currentPhase == MatchPhase.RoundResult || currentPhase == MatchPhase.MatchComplete;
+    public bool IsFinalResult => currentPhase == MatchPhase.MatchComplete;
+    // Health.cs checks IsMatchOver to prevent damage outside live combat!
+    public bool IsMatchOver => currentPhase != MatchPhase.CombatActive;
+    public bool DidBlueWinMatch => blueRoundWins >= TargetRoundWins;
     public string ResultMessage => resultMessage;
+    public XpChangeSummary LastMatchXpSummary => lastMatchXpSummary;
 
-    public float roundBreakDuration = 3f;
+    // Events for KnockoutHUDController
+    public event Action OnStateChanged;
 
-    private int blueAlive;
-    private int redAlive;
-
-    private bool roundEnded = false;
-    private bool matchEnded = false;
-
+    private MatchPhase currentPhase = MatchPhase.PreRoundCountdown;
+    private RoundOutcome lastRoundOutcome = RoundOutcome.None;
+    private float remainingRoundTime = DefaultRoundDuration;
+    private string countdownLabel = "GET READY!";
     private string resultMessage = "";
+    private int completedRoundNumber = 1;
+    private bool roundResolved = false;
+    private bool isTransitioning = false;
 
-    [RuntimeInitializeOnLoadMethod(
-        RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void ResetSavedRounds()
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetSavedRoundsOnDomainReload()
+    {
+        ResetMatchState();
+    }
+
+    public static void ResetMatchState()
     {
         blueRoundWins = 0;
         redRoundWins = 0;
+        currentRoundNumber = 1;
+        matchXpAwarded = false;
+        lastMatchXpSummary = default;
     }
 
-    void Awake()
+    private void Awake()
     {
-        Instance = this;
-    }
-
-    void Start()
-    {
-        TeamMember[] characters =
-            FindObjectsByType<TeamMember>(
-                FindObjectsSortMode.None
-            );
-
-        foreach (TeamMember character in characters)
+        if (Instance != null && Instance != this)
         {
-            if (character.GetComponent<Health>() == null)
-                continue;
+            Destroy(gameObject);
+            return;
+        }
+        Instance = this;
+        Time.timeScale = 1f;
+        remainingRoundTime = Mathf.Max(1f, roundDuration);
+        currentPhase = MatchPhase.PreRoundCountdown;
+        roundResolved = false;
+        isTransitioning = false;
+    }
 
-            if (character.teamID == 1)
-                blueAlive++;
-            else if (character.teamID == 2)
-                redAlive++;
+    private void Start()
+    {
+        // Guard against entering a completed match state unexpectedly
+        if (blueRoundWins >= TargetRoundWins || redRoundWins >= TargetRoundWins)
+        {
+            ResetMatchState();
         }
 
-        Debug.Log(
-            "Round started! Blue: " + blueAlive +
-            " | Red: " + redAlive
-        );
+        completedRoundNumber = currentRoundNumber;
+        remainingRoundTime = Mathf.Max(1f, roundDuration);
+        NotifyStateChanged();
+        StartCoroutine(RunPreRoundCountdown());
+    }
+
+    private void Update()
+    {
+        if (currentPhase != MatchPhase.CombatActive || roundResolved)
+            return;
+
+        remainingRoundTime = Mathf.Max(0f, remainingRoundTime - Time.deltaTime);
+
+        if (remainingRoundTime <= 0f)
+        {
+            ResolveTimeout();
+        }
+    }
+
+    private IEnumerator RunPreRoundCountdown()
+    {
+        currentPhase = MatchPhase.PreRoundCountdown;
+        remainingRoundTime = Mathf.Max(1f, roundDuration);
+        countdownLabel = "GET READY!";
+        NotifyStateChanged();
+        yield return new WaitForSecondsRealtime(getReadyDuration);
+
+        countdownLabel = "3";
+        NotifyStateChanged();
+        yield return new WaitForSecondsRealtime(countdownStepDuration);
+
+        countdownLabel = "2";
+        NotifyStateChanged();
+        yield return new WaitForSecondsRealtime(countdownStepDuration);
+
+        countdownLabel = "1";
+        NotifyStateChanged();
+        yield return new WaitForSecondsRealtime(countdownStepDuration);
+
+        countdownLabel = "BATTLE!";
+        currentPhase = MatchPhase.CombatActive;
+        NotifyStateChanged();
+
+        var counts = CountAliveTeams();
+        Debug.Log($"Knockout Round {currentRoundNumber} started! Blue: {counts.blueAlive} | Red: {counts.redAlive}");
+
+        yield return new WaitForSecondsRealtime(battleBannerDuration);
+        if (currentPhase == MatchPhase.CombatActive)
+        {
+            countdownLabel = "";
+            NotifyStateChanged();
+        }
     }
 
     public void CharacterDied(int teamID)
     {
-        if (roundEnded)
+        if (currentPhase != MatchPhase.CombatActive || roundResolved)
             return;
 
-        if (teamID == 1)
+        var counts = CountAliveTeams();
+        if (counts.blueAlive <= 0 && counts.redAlive <= 0)
         {
-            blueAlive--;
+            ResolveRound(RoundOutcome.Draw);
         }
-        else if (teamID == 2)
+        else if (counts.redAlive <= 0)
         {
-            redAlive--;
+            ResolveRound(RoundOutcome.BlueWin);
         }
-        else
+        else if (counts.blueAlive <= 0)
         {
-            return;
+            ResolveRound(RoundOutcome.RedWin);
         }
-
-        if (redAlive <= 0)
-            EndRound(1);
-        else if (blueAlive <= 0)
-            EndRound(2);
     }
 
-    private void EndRound(int winningTeam)
+    private void ResolveTimeout()
     {
-        roundEnded = true;
+        if (roundResolved || currentPhase != MatchPhase.CombatActive)
+            return;
+
+        remainingRoundTime = 0f;
+        var counts = CountAliveTeams();
+
+        // 1. Compare surviving counts
+        if (counts.blueAlive > counts.redAlive)
+        {
+            ResolveRound(RoundOutcome.BlueWin);
+            return;
+        }
+        if (counts.redAlive > counts.blueAlive)
+        {
+            ResolveRound(RoundOutcome.RedWin);
+            return;
+        }
+
+        // 2. Compare total remaining health of living team members
+        float hpDiff = counts.blueTotalHp - counts.redTotalHp;
+        if (hpDiff > healthTieTolerance)
+        {
+            ResolveRound(RoundOutcome.BlueWin);
+            return;
+        }
+        if (hpDiff < -healthTieTolerance)
+        {
+            ResolveRound(RoundOutcome.RedWin);
+            return;
+        }
+
+        // 3. Equal survivors & equal total health -> Draw (replay round, no score, no XP)
+        ResolveRound(RoundOutcome.Draw);
+    }
+
+    private void ResolveRound(RoundOutcome outcome)
+    {
+        if (roundResolved)
+            return;
+
+        roundResolved = true;
+        lastRoundOutcome = outcome;
+        completedRoundNumber = currentRoundNumber;
+        currentPhase = MatchPhase.RoundResult;
+        countdownLabel = "";
+
         StopCombat();
 
-        if (winningTeam == 1)
+        if (outcome == RoundOutcome.BlueWin)
         {
             blueRoundWins++;
-            resultMessage = "BLUE WINS THE ROUND!";
+            resultMessage = "ROUND WON!";
         }
-        else
+        else if (outcome == RoundOutcome.RedWin)
         {
             redRoundWins++;
-            resultMessage = "RED WINS THE ROUND!";
-        }
-
-        if (blueRoundWins >= 2 || redRoundWins >= 2)
-        {
-            matchEnded = true;
-
-            resultMessage = blueRoundWins >= 2
-                ? "VICTORY!"
-                : "DEFEAT!";
-
-            Debug.Log("MATCH ENDED: " + resultMessage);
+            resultMessage = "ROUND LOST!";
         }
         else
         {
-            StartCoroutine(StartNextRound());
+            resultMessage = "ROUND DRAW!";
+        }
+
+        NotifyStateChanged();
+
+        bool matchFinished = blueRoundWins >= TargetRoundWins || redRoundWins >= TargetRoundWins;
+        if (matchFinished)
+        {
+            StartCoroutine(TransitionToFinalResult());
+        }
+        else
+        {
+            if (outcome != RoundOutcome.Draw)
+                currentRoundNumber++;
+            StartCoroutine(StartNextRoundAfterDelay());
         }
     }
 
-    private void StopCombat()
+    private IEnumerator TransitionToFinalResult()
     {
-        EnemyAI[] bots =
-            FindObjectsByType<EnemyAI>(
-                FindObjectsSortMode.None
-            );
+        yield return new WaitForSecondsRealtime(finalRoundBeatDuration);
 
-        foreach (EnemyAI bot in bots)
+        // Apply persistent XP change EXACTLY ONCE per completed match!
+        bool playerWon = blueRoundWins >= TargetRoundWins;
+        resultMessage = playerWon ? "VICTORY!" : "DEFEAT!";
+
+        if (!matchXpAwarded)
         {
-            bot.enabled = false;
-
-            NavMeshAgent agent =
-                bot.GetComponent<NavMeshAgent>();
-
-            if (agent != null && agent.isOnNavMesh)
-                agent.isStopped = true;
+            matchXpAwarded = true;
+            int xpDelta = playerWon ? GameSessionData.VictoryXpReward : GameSessionData.DefeatXpPenalty;
+            lastMatchXpSummary = GameSessionData.ApplyMatchXpDelta(xpDelta);
+            Debug.Log($"MATCH ENDED: {resultMessage} | XP {lastMatchXpSummary.BeforeTotalXp} -> {lastMatchXpSummary.AfterTotalXp} (delta {xpDelta:+#;-#;0})");
         }
 
-        PlayerMovement movement =
-            FindFirstObjectByType<PlayerMovement>();
-
-        if (movement != null)
-            movement.enabled = false;
-
-        PlayerShooting shooting =
-            FindFirstObjectByType<PlayerShooting>();
-
-        if (shooting != null)
-            shooting.enabled = false;
-
-        Projectile[] bullets =
-            FindObjectsByType<Projectile>(
-                FindObjectsSortMode.None
-            );
-
-        foreach (Projectile bullet in bullets)
-        {
-            Destroy(bullet.gameObject);
-        }
+        currentPhase = MatchPhase.MatchComplete;
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+        NotifyStateChanged();
     }
 
-    private IEnumerator StartNextRound()
+    private IEnumerator StartNextRoundAfterDelay()
     {
-        yield return new WaitForSeconds(roundBreakDuration);
-
-        SceneManager.LoadScene(
-            SceneManager.GetActiveScene().name
-        );
+        yield return new WaitForSecondsRealtime(roundResultDisplayDuration);
+        if (isTransitioning) yield break;
+        isTransitioning = true;
+        Time.timeScale = 1f;
+        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
 
     public void PlayAgain()
     {
-        if (!matchEnded)
-            return;
+        if (isTransitioning) return;
+        isTransitioning = true;
+        Time.timeScale = 1f;
+        ResetMatchState();
+        SceneManager.LoadScene(GameSessionData.SceneCrystalGarden);
+    }
 
-        blueRoundWins = 0;
-        redRoundWins = 0;
+    public void ReturnToMainMenu()
+    {
+        if (isTransitioning) return;
+        isTransitioning = true;
+        Time.timeScale = 1f;
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+        ResetMatchState();
+        SceneManager.LoadScene(GameSessionData.SceneMainMenu);
+    }
 
-        SceneManager.LoadScene(
-            SceneManager.GetActiveScene().name
-        );
+    private (int blueAlive, int redAlive, float blueTotalHp, float redTotalHp) CountAliveTeams()
+    {
+        int bAlive = 0, rAlive = 0;
+        float bHp = 0f, rHp = 0f;
+        TeamMember[] members = FindObjectsByType<TeamMember>(FindObjectsSortMode.None);
+        foreach (TeamMember tm in members)
+        {
+            if (tm == null || !tm.gameObject.activeInHierarchy) continue;
+            Health h = tm.GetComponent<Health>();
+            if (h == null || h.CurrentHealth <= 0f) continue;
+
+            if (tm.teamID == 1)
+            {
+                bAlive++;
+                bHp += h.CurrentHealth;
+            }
+            else if (tm.teamID == 2)
+            {
+                rAlive++;
+                rHp += h.CurrentHealth;
+            }
+        }
+        return (bAlive, rAlive, bHp, rHp);
+    }
+
+    private void StopCombat()
+    {
+        EnemyAI[] bots = FindObjectsByType<EnemyAI>(FindObjectsSortMode.None);
+        foreach (EnemyAI bot in bots)
+        {
+            if (bot == null) continue;
+            bot.enabled = false;
+            NavMeshAgent agent = bot.GetComponent<NavMeshAgent>();
+            if (agent != null && agent.isOnNavMesh)
+                agent.isStopped = true;
+        }
+
+        // Destroy any in-flight projectiles cleanly
+        foreach (Projectile p in FindObjectsByType<Projectile>(FindObjectsSortMode.None))
+            if (p != null) Destroy(p.gameObject);
+        foreach (LumiEnergyBolt b in FindObjectsByType<LumiEnergyBolt>(FindObjectsSortMode.None))
+            if (b != null) Destroy(b.gameObject);
+        foreach (SnowballProjectile s in FindObjectsByType<SnowballProjectile>(FindObjectsSortMode.None))
+            if (s != null) Destroy(s.gameObject);
+    }
+
+    private void NotifyStateChanged()
+    {
+        OnStateChanged?.Invoke();
     }
 }

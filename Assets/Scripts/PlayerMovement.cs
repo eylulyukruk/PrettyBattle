@@ -26,7 +26,9 @@ public class PlayerMovement : MonoBehaviour
         if (Keyboard.current == null || cameraTransform == null)
             return;
 
-        Vector2 input = ReadMovementInput();
+        Vector2 input = (MatchManager.Instance != null && !MatchManager.Instance.IsCombatActive)
+            ? Vector2.zero
+            : ReadMovementInput();
 
         Vector3 moveDirection = GetMovementDirection(input);
 
@@ -96,7 +98,9 @@ public class PlayerMovement : MonoBehaviour
             verticalVelocity = -2f;
         }
 
-        if (controller.isGrounded &&
+        bool canJump = MatchManager.Instance == null || MatchManager.Instance.IsCombatActive;
+        if (canJump &&
+            controller.isGrounded &&
             Keyboard.current.spaceKey.wasPressedThisFrame)
         {
             verticalVelocity = Mathf.Sqrt(

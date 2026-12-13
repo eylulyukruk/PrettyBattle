@@ -31,6 +31,13 @@ public class EnemyAI : MonoBehaviour
 
     void Update()
     {
+        if (MatchManager.Instance != null && !MatchManager.Instance.IsCombatActive)
+        {
+            if (agent != null && agent.isOnNavMesh && agent.hasPath)
+                agent.ResetPath();
+            return;
+        }
+
         if (teamMember == null ||
             firePoint == null ||
             projectilePrefab == null ||

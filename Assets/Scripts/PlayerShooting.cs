@@ -59,6 +59,11 @@ public class PlayerShooting : MonoBehaviour
     {
         UpdateAmmoRecharge();
 
+        if (MatchManager.Instance != null && !MatchManager.Instance.IsCombatActive)
+        {
+            return;
+        }
+
         if (Mouse.current == null ||
             playerCamera == null ||
             firePoint == null ||
@@ -108,6 +113,11 @@ public class PlayerShooting : MonoBehaviour
 
     public void Shoot()
     {
+        if (MatchManager.Instance != null && !MatchManager.Instance.IsCombatActive)
+        {
+            return;
+        }
+
         if (currentAmmo <= 0 ||
             playerCamera == null ||
             firePoint == null ||
@@ -219,7 +229,8 @@ public class PlayerShooting : MonoBehaviour
     {
         if (!showCrosshair ||
             playerCamera == null ||
-            !playerCamera.isActiveAndEnabled)
+            !playerCamera.isActiveAndEnabled ||
+            (MatchManager.Instance != null && !MatchManager.Instance.IsCombatActive))
         {
             return;
         }

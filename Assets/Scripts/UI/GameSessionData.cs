@@ -26,26 +26,71 @@ namespace PrettyBattle.UI
         public Color AccentColor;
     }
 
+    public struct XpChangeSummary
+    {
+        public int BeforeTotalXp;
+        public int AfterTotalXp;
+        public int RequestedDelta;
+        public int AppliedDelta;
+        public int BeforeLevel;
+        public int AfterLevel;
+        public int BeforeLevelXp;
+        public int AfterLevelXp;
+    }
+
     public static class GameSessionData
     {
         public const string SceneMainMenu = "MainMenu";
         public const string SceneCharacterSelection = "CharacterSelection";
         public const string SceneCrystalGarden = "Arena_CrystalGarden";
 
+        public const int XpPerLevel = 100;
+        public const int InitialDefaultTotalXp = 30; // Level 1, 30/100 XP for fresh profile
+        public const int VictoryXpReward = 50;
+        public const int DefeatXpPenalty = -20;
+
         private const string PrefFighterKey = "PrettyBattle_SelectedFighter";
         private const string PrefVolumeKey = "PrettyBattle_MasterVolume";
         private const string PrefFullscreenKey = "PrettyBattle_Fullscreen";
+        private const string PrefTotalXpKey = "PrettyBattle_TotalXP";
 
         private static bool initialized;
         private static FighterId selectedFighter = FighterId.Lumi;
         private static float masterVolume = 0.85f;
         private static bool isFullscreen = true;
+        private static int totalXp = InitialDefaultTotalXp;
 
-        // Local placeholder player profile matching Lobby visual reference
+        // Persistent local player profile
         public static string PlayerName => "eyll";
-        public static int PlayerLevel => 1;
-        public static int PlayerXp => 30;
-        public static int PlayerMaxXp => 100;
+        public static int TotalXp
+        {
+            get { EnsureInitialized(); return totalXp; }
+        }
+        public static int PlayerLevel => (TotalXp / XpPerLevel) + 1;
+        public static int PlayerXp => TotalXp % XpPerLevel;
+        public static int PlayerMaxXp => XpPerLevel;
+
+        public static XpChangeSummary ApplyMatchXpDelta(int delta)
+        {
+            EnsureInitialized();
+            int before = totalXp;
+            int after = Mathf.Max(0, before + delta);
+            totalXp = after;
+            PlayerPrefs.SetInt(PrefTotalXpKey, totalXp);
+            PlayerPrefs.Save();
+
+            return new XpChangeSummary
+            {
+                BeforeTotalXp = before,
+                AfterTotalXp = after,
+                RequestedDelta = delta,
+                AppliedDelta = after - before,
+                BeforeLevel = (before / XpPerLevel) + 1,
+                AfterLevel = (after / XpPerLevel) + 1,
+                BeforeLevelXp = before % XpPerLevel,
+                AfterLevelXp = after % XpPerLevel
+            };
+        }
 
         public static FighterId SelectedFighter
         {
@@ -112,6 +157,7 @@ namespace PrettyBattle.UI
             AudioListener.volume = masterVolume;
 
             isFullscreen = PlayerPrefs.GetInt(PrefFullscreenKey, Screen.fullScreen ? 1 : 0) == 1;
+            totalXp = Mathf.Max(0, PlayerPrefs.GetInt(PrefTotalXpKey, InitialDefaultTotalXp));
         }
 
         public static void ApplyAudioSettingsOnly()

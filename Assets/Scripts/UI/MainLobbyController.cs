@@ -101,6 +101,7 @@ namespace PrettyBattle.UI
 
         private void OnStartBattle()
         {
+            MatchManager.ResetMatchState();
             SceneManager.LoadScene(GameSessionData.SceneCrystalGarden);
         }
 
