@@ -29,6 +29,7 @@ public class MatchManager : MonoBehaviour
     public const int TargetRoundWins = 2;
     public const float DefaultRoundDuration = 120f;
     public const float LowTimeThreshold = 15f;
+    public const int BotSlotCount = 5; // 0-1: FriendlyBot1-2 (Blue), 2-4: EnemyBot1-3 (Red)
 
     // Cross-round persistent match state (lives across round reloads, reset on new match / Main Menu)
     private static int blueRoundWins = 0;
@@ -36,6 +37,12 @@ public class MatchManager : MonoBehaviour
     private static int currentRoundNumber = 1;
     private static bool matchXpAwarded = false;
     private static XpChangeSummary lastMatchXpSummary;
+
+    // Authoritative match-scoped AI fighter roster (randomized ONCE per match, preserved across rounds)
+    private static bool matchRosterInitialized = false;
+    private static readonly FighterId[] botRoster = new FighterId[BotSlotCount];
+    private static FighterId humanMatchFighter = FighterId.Lumi;
+    private static readonly FighterId[] PlayableRandomPool = { FighterId.Lumi, FighterId.Blizz }; // Nyx strictly excluded!
 
     [Header("Timing")]
     public float roundDuration = DefaultRoundDuration;
@@ -91,6 +98,61 @@ public class MatchManager : MonoBehaviour
         currentRoundNumber = 1;
         matchXpAwarded = false;
         lastMatchXpSummary = default;
+        matchRosterInitialized = false;
+    }
+
+    /// <summary>
+    /// Authoritative single entry point for match-scoped AI roster randomization.
+    /// Rolls 5 independent 50/50 Lumi/Blizz slots ONCE per match (Nyx strictly excluded),
+    /// preserves assignments across all rounds of the match, and rerolls only after ResetMatchState().
+    /// </summary>
+    public static FighterId[] EnsureMatchRosterInitialized(FighterId humanFighter, int? debugSeed = null)
+    {
+        if (!matchRosterInitialized)
+        {
+            humanMatchFighter = humanFighter;
+
+            if (debugSeed.HasValue)
+            {
+                System.Random rng = new System.Random(debugSeed.Value);
+                for (int i = 0; i < BotSlotCount; i++)
+                    botRoster[i] = PlayableRandomPool[rng.Next(0, PlayableRandomPool.Length)];
+            }
+            else
+            {
+                for (int i = 0; i < BotSlotCount; i++)
+                    botRoster[i] = PlayableRandomPool[UnityEngine.Random.Range(0, PlayableRandomPool.Length)];
+            }
+
+            matchRosterInitialized = true;
+
+            Debug.Log(
+                "[PrettyBattle] NEW MATCH ROSTER\n\n" +
+                "BLUE:\n" +
+                $"- Player: {humanMatchFighter}\n" +
+                $"- FriendlyBot1: {botRoster[0]}\n" +
+                $"- FriendlyBot2: {botRoster[1]}\n\n" +
+                "RED:\n" +
+                $"- EnemyBot1: {botRoster[2]}\n" +
+                $"- EnemyBot2: {botRoster[3]}\n" +
+                $"- EnemyBot3: {botRoster[4]}"
+            );
+        }
+
+        return botRoster;
+    }
+
+    public static bool HasActiveMatchRoster => matchRosterInitialized;
+
+    public static FighterId GetAssignedBotFighter(int slotIndex)
+    {
+        if (!matchRosterInitialized)
+            EnsureMatchRosterInitialized(GameSessionData.SelectedFighter);
+
+        if (slotIndex < 0 || slotIndex >= BotSlotCount)
+            return FighterId.Lumi;
+
+        return botRoster[slotIndex];
     }
 
     private void Awake()

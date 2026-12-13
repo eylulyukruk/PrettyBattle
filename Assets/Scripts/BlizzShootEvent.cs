@@ -4,25 +4,31 @@ public class BlizzShootEvent : MonoBehaviour
 {
     private PlayerShooting playerShooting;
     private BlizzLauncherRig launcherRig;
+    private EnemyAI enemyAI;
 
     private void Awake()
     {
         playerShooting = GetComponentInParent<PlayerShooting>();
         launcherRig = GetComponentInParent<BlizzLauncherRig>();
+        enemyAI = GetComponentInParent<EnemyAI>();
     }
 
     public void FireSnowball()
     {
-        if (playerShooting == null)
-            return;
-
-        int ammoBefore = playerShooting.CurrentAmmo;
-        playerShooting.Shoot();
-
-        // Trigger launcher recoil & icy muzzle burst ONLY when a snowball actually launched
-        if (launcherRig != null && playerShooting.CurrentAmmo < ammoBefore)
+        if (playerShooting != null)
         {
-            launcherRig.TriggerFireEffects();
+            int ammoBefore = playerShooting.CurrentAmmo;
+            playerShooting.Shoot();
+
+            // Trigger launcher recoil & icy muzzle burst ONLY when a snowball actually launched
+            if (launcherRig != null && playerShooting.CurrentAmmo < ammoBefore)
+            {
+                launcherRig.TriggerFireEffects();
+            }
+        }
+        else if (enemyAI != null)
+        {
+            enemyAI.ExecuteQueuedShot();
         }
     }
 }

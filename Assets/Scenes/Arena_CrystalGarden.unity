@@ -27910,7 +27910,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &275557867
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -27923,13 +27923,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4a02dd978ad423643a60d162197d2aad, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyAI
+  fighterType: 0
   firePoint: {fileID: 2131894819}
   projectilePrefab: {fileID: 5104269942457207961, guid: 4c33a902ccf55b849bbbea4ca96d5b99, type: 3}
   detectionRange: 50
   attackRange: 8
   stoppingDistance: 6
+  minBallisticRange: 2.8
   fireInterval: 1.2
   rotationSpeed: 8
+  maxAmmo: 6
+  ammoRechargeTime: 1.5
+  aiMuzzleFlashQuad: {fileID: 0}
+  aiMuzzleBurstParticles: {fileID: 0}
+  aiMuzzleLight: {fileID: 0}
 --- !u!114 &275557868
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -49569,7 +49576,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &606648894
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -49582,13 +49589,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4a02dd978ad423643a60d162197d2aad, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyAI
+  fighterType: 0
   firePoint: {fileID: 7894736}
   projectilePrefab: {fileID: 5104269942457207961, guid: 4c33a902ccf55b849bbbea4ca96d5b99, type: 3}
   detectionRange: 50
   attackRange: 8
   stoppingDistance: 6
+  minBallisticRange: 2.8
   fireInterval: 1.2
   rotationSpeed: 8
+  maxAmmo: 6
+  ammoRechargeTime: 1.5
+  aiMuzzleFlashQuad: {fileID: 0}
+  aiMuzzleBurstParticles: {fileID: 0}
+  aiMuzzleLight: {fileID: 0}
 --- !u!114 &606648895
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -91390,7 +91404,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &1236436522
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -91403,13 +91417,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4a02dd978ad423643a60d162197d2aad, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyAI
+  fighterType: 0
   firePoint: {fileID: 436605573}
   projectilePrefab: {fileID: 5104269942457207961, guid: 4c33a902ccf55b849bbbea4ca96d5b99, type: 3}
   detectionRange: 50
   attackRange: 8
   stoppingDistance: 6
+  minBallisticRange: 2.8
   fireInterval: 1.2
   rotationSpeed: 8
+  maxAmmo: 6
+  ammoRechargeTime: 1.5
+  aiMuzzleFlashQuad: {fileID: 0}
+  aiMuzzleBurstParticles: {fileID: 0}
+  aiMuzzleLight: {fileID: 0}
 --- !u!114 &1236436523
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -111102,7 +111123,7 @@ ParticleSystem:
           m_PostInfinity: 2
           m_RotationOrder: 4
       cycleCount: 1
-      repeatInterval: 0.0001
+      repeatInterval: 0.01
       probability: 1
   SizeModule:
     enabled: 0
@@ -124677,6 +124698,31 @@ MonoBehaviour:
   blizzPlayer: {fileID: 1334501062}
   blizzLandingMarker: {fileID: 1467752960}
   thirdPersonCamera: {fileID: 330585548}
+  botLumiPrefab: {fileID: 3287516788266505323, guid: 0f7d9775d56956d43b6dc15b7ddf6443, type: 3}
+  botBlizzPrefab: {fileID: 2814299768318257160, guid: 36d2491fa6b4b9445a2d19b163b11fd3, type: 3}
+  botSlots:
+  - slotName: FriendlyBot1
+    teamID: 1
+    spawnAnchor: {fileID: 1920507356}
+    legacyPlaceholder: {fileID: 1920507348}
+  - slotName: FriendlyBot2
+    teamID: 1
+    spawnAnchor: {fileID: 1729427748}
+    legacyPlaceholder: {fileID: 1729427740}
+  - slotName: EnemyBot1
+    teamID: 2
+    spawnAnchor: {fileID: 606648901}
+    legacyPlaceholder: {fileID: 606648893}
+  - slotName: EnemyBot2
+    teamID: 2
+    spawnAnchor: {fileID: 1236436529}
+    legacyPlaceholder: {fileID: 1236436521}
+  - slotName: EnemyBot3
+    teamID: 2
+    spawnAnchor: {fileID: 275557874}
+    legacyPlaceholder: {fileID: 275557866}
+  useDebugSeed: 0
+  debugSeed: 12345
 --- !u!4 &1687024848
 Transform:
   m_ObjectHideFlags: 0
@@ -127014,7 +127060,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &1729427741
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -127027,13 +127073,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4a02dd978ad423643a60d162197d2aad, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyAI
+  fighterType: 0
   firePoint: {fileID: 1974686810}
   projectilePrefab: {fileID: 5104269942457207961, guid: 4c33a902ccf55b849bbbea4ca96d5b99, type: 3}
   detectionRange: 50
   attackRange: 8
   stoppingDistance: 6
+  minBallisticRange: 2.8
   fireInterval: 1.2
   rotationSpeed: 8
+  maxAmmo: 6
+  ammoRechargeTime: 1.5
+  aiMuzzleFlashQuad: {fileID: 0}
+  aiMuzzleBurstParticles: {fileID: 0}
+  aiMuzzleLight: {fileID: 0}
 --- !u!114 &1729427742
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -137148,7 +137201,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &1920507349
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -137161,13 +137214,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4a02dd978ad423643a60d162197d2aad, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyAI
+  fighterType: 0
   firePoint: {fileID: 1349546722}
   projectilePrefab: {fileID: 5104269942457207961, guid: 4c33a902ccf55b849bbbea4ca96d5b99, type: 3}
   detectionRange: 50
   attackRange: 8
   stoppingDistance: 6
+  minBallisticRange: 2.8
   fireInterval: 1.2
   rotationSpeed: 8
+  maxAmmo: 6
+  ammoRechargeTime: 1.5
+  aiMuzzleFlashQuad: {fileID: 0}
+  aiMuzzleBurstParticles: {fileID: 0}
+  aiMuzzleLight: {fileID: 0}
 --- !u!114 &1920507350
 MonoBehaviour:
   m_ObjectHideFlags: 0

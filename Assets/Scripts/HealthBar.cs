@@ -26,14 +26,21 @@ public class HealthBar : MonoBehaviour
         teamMember = GetComponentInParent<TeamMember>();
         mainCamera = Camera.main;
 
+        RefreshTeamColor();
+        UpdateHealthBar();
+    }
+
+    public void RefreshTeamColor()
+    {
+        if (teamMember == null)
+            teamMember = GetComponentInParent<TeamMember>();
+
         if (fillImage != null && teamMember != null)
         {
             fillImage.color = teamMember.teamID == 1
                 ? blueTeamColor
                 : redTeamColor;
         }
-
-        UpdateHealthBar();
     }
 
     void LateUpdate()
