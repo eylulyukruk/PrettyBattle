@@ -5,7 +5,8 @@ namespace PrettyBattle.UI
     public enum FighterId
     {
         Lumi = 0,
-        Blizz = 1
+        Blizz = 1,
+        Nyx = 2
     }
 
     public struct FighterMetadata
@@ -16,7 +17,12 @@ namespace PrettyBattle.UI
         public string Description;
         public int Health;
         public string DamageLabel;
+        public bool UsesAmmo;
         public int MaxAmmo;
+        public string Stat3Title;
+        public string Stat3Value;
+        public string Stat4Title;
+        public string Stat4Value;
         public string ReloadLabel;
         public string FireRateLabel;
         public int RangeBars; // out of 5
@@ -174,6 +180,30 @@ namespace PrettyBattle.UI
         {
             switch (id)
             {
+                case FighterId.Nyx:
+                    return new FighterMetadata
+                    {
+                        Id = FighterId.Nyx,
+                        DisplayName = "NYX",
+                        Role = "ASSASSIN",
+                        Description = "A swift close-range assassin who dashes in with fast, high-damage dagger strikes.",
+                        Health = 80,
+                        DamageLabel = "35",
+                        UsesAmmo = false,
+                        MaxAmmo = 0,
+                        Stat3Title = "ATTACK TYPE",
+                        Stat3Value = "MELEE",
+                        Stat4Title = "SPEED",
+                        Stat4Value = "FAST",
+                        ReloadLabel = "FAST",
+                        FireRateLabel = "0.6 s",
+                        RangeBars = 1,
+                        RangeLabel = "SHORT",
+                        AttackName = "SHADOW SLASH",
+                        AttackDescription = "Strikes nearby enemies with a fast right-hand dagger slash for 35 melee damage.",
+                        AccentColor = new Color(0.68f, 0.36f, 0.98f, 1f)
+                    };
+
                 case FighterId.Blizz:
                     return new FighterMetadata
                     {
@@ -183,7 +213,12 @@ namespace PrettyBattle.UI
                         Description = "A tactical fighter who uses explosive snowballs to damage and slow enemies.",
                         Health = 100,
                         DamageLabel = "15 (AoE)",
+                        UsesAmmo = true,
                         MaxAmmo = 4,
+                        Stat3Title = "AMMO CAPACITY",
+                        Stat3Value = "4",
+                        Stat4Title = "RELOAD TIME",
+                        Stat4Value = "2.0 s",
                         ReloadLabel = "2.0 s",
                         FireRateLabel = "0.8 s",
                         RangeBars = 3,
@@ -203,7 +238,12 @@ namespace PrettyBattle.UI
                         Description = "A precise ranged fighter who fires fast energy projectiles.",
                         Health = 100,
                         DamageLabel = "25",
+                        UsesAmmo = true,
                         MaxAmmo = 6,
+                        Stat3Title = "AMMO CAPACITY",
+                        Stat3Value = "6",
+                        Stat4Title = "RELOAD TIME",
+                        Stat4Value = "1.5 s",
                         ReloadLabel = "1.5 s",
                         FireRateLabel = "0.3 s",
                         RangeBars = 5,

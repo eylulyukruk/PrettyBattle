@@ -184,6 +184,16 @@ namespace PrettyBattle.Audio
             EnsureInstance()?.PlayImpactInternal(FighterId.Blizz, worldPosition);
         }
 
+        public static void PlayNyxSlash(Vector3 worldPosition, bool isHumanPlayer = true)
+        {
+            EnsureInstance()?.PlayNyxSlashInternal(worldPosition, isHumanPlayer);
+        }
+
+        public static void PlayNyxImpact(Vector3 worldPosition)
+        {
+            EnsureInstance()?.PlayNyxImpactInternal(worldPosition);
+        }
+
         public static void PlayLevelUp()
         {
             EnsureInstance()?.PlayLevelUpInternal();
@@ -284,6 +294,56 @@ namespace PrettyBattle.Audio
             progressionSource.pitch = Mathf.Clamp(config.levelUpPitch, 0.5f, 2f);
             float vol = Mathf.Clamp01(config.levelUpVolume * sfxVolumeScale);
             progressionSource.PlayOneShot(config.levelUpClip, vol);
+        }
+
+        private void PlayNyxSlashInternal(Vector3 worldPosition, bool isHumanPlayer)
+        {
+            if (config == null || config.nyxSlashClip == null)
+                return;
+
+            float pMin = Mathf.Min(config.nyxSlashPitchMin, config.nyxSlashPitchMax);
+            float pMax = Mathf.Max(config.nyxSlashPitchMin, config.nyxSlashPitchMax);
+            float pitch = Random.Range(Mathf.Clamp(pMin, 0.5f, 2f), Mathf.Clamp(pMax, 0.5f, 2f));
+
+            if (isHumanPlayer)
+            {
+                if (playerShotSource == null)
+                    return;
+
+                playerShotSource.pitch = pitch;
+                float vol = Mathf.Clamp01(config.nyxSlashVolume * sfxVolumeScale);
+                playerShotSource.PlayOneShot(config.nyxSlashClip, vol);
+                return;
+            }
+
+            float now = Time.unscaledTime;
+            if (now - lastAiLaunchPlayTime < config.minAiLaunchInterval)
+                return;
+
+            AudioSource voice = AcquireSpatialVoice(spatialLaunchPool, ref launchPoolCursor, config.maxConcurrentAiLaunches, worldPosition);
+            if (voice == null)
+                return;
+
+            lastAiLaunchPlayTime = now;
+            PlayOnSpatialVoice(voice, config.nyxSlashClip, worldPosition, config.nyxSlashVolume * 0.72f * sfxVolumeScale, pitch);
+        }
+
+        private void PlayNyxImpactInternal(Vector3 worldPosition)
+        {
+            if (config == null || config.nyxImpactClip == null)
+                return;
+
+            float now = Time.unscaledTime;
+            if (now - lastImpactPlayTime < config.minImpactInterval)
+                return;
+
+            AudioSource voice = AcquireSpatialVoice(spatialImpactPool, ref impactPoolCursor, config.maxConcurrentImpacts, worldPosition);
+            if (voice == null)
+                return;
+
+            lastImpactPlayTime = now;
+            float pitch = Mathf.Clamp(config.nyxImpactPitch + Random.Range(-0.03f, 0.03f), 0.5f, 2f);
+            PlayOnSpatialVoice(voice, config.nyxImpactClip, worldPosition, config.nyxImpactVolume * sfxVolumeScale, pitch);
         }
 
         private void PlayMatchResultInternal(bool isVictory)

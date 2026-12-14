@@ -43,7 +43,7 @@ public class MatchManager : MonoBehaviour
     private static bool matchRosterInitialized = false;
     private static readonly FighterId[] botRoster = new FighterId[BotSlotCount];
     private static FighterId humanMatchFighter = FighterId.Lumi;
-    private static readonly FighterId[] PlayableRandomPool = { FighterId.Lumi, FighterId.Blizz }; // Nyx strictly excluded!
+    private static readonly FighterId[] PlayableRandomPool = { FighterId.Lumi, FighterId.Blizz, FighterId.Nyx }; // ComingSoonFox strictly excluded!
 
     [Header("Timing")]
     public float roundDuration = DefaultRoundDuration;

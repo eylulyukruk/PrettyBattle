@@ -1,4 +1,5 @@
 using PrettyBattle.Audio;
+using PrettyBattle.Nyx;
 using PrettyBattle.UI;
 using UnityEngine;
 using UnityEngine.AI;
@@ -35,6 +36,7 @@ public class EnemyAI : MonoBehaviour
     private TeamMember teamMember;
     private Health health;
     private Animator animator;
+    private NyxMeleeCombat nyxMeleeCombat;
     private Transform target;
 
     private int currentAmmo;
@@ -56,6 +58,7 @@ public class EnemyAI : MonoBehaviour
         teamMember = GetComponent<TeamMember>();
         health = GetComponent<Health>();
         animator = GetComponentInChildren<Animator>();
+        nyxMeleeCombat = GetComponent<NyxMeleeCombat>();
         ballisticSimBuffer = new Vector3[BallisticSamples + 2];
 
         currentAmmo = MaxAmmo;
@@ -99,16 +102,26 @@ public class EnemyAI : MonoBehaviour
         }
 
         if (teamMember == null ||
-            firePoint == null ||
-            projectilePrefab == null ||
             agent == null ||
             !agent.isOnNavMesh)
             return;
 
-        // Clear stale queued shot if an animation clip was interrupted before its event fired
-        if (shotQueued && Time.time >= shotExpireTime)
+        bool isNyxMelee = fighterType == FighterId.Nyx;
+        if (isNyxMelee)
         {
-            ExecuteQueuedShot();
+            if (nyxMeleeCombat == null)
+                return;
+        }
+        else
+        {
+            if (firePoint == null || projectilePrefab == null)
+                return;
+
+            // Clear stale queued shot if an animation clip was interrupted before its event fired
+            if (shotQueued && Time.time >= shotExpireTime)
+            {
+                ExecuteQueuedShot();
+            }
         }
 
         // Search for closest valid opposing team member every 0.35s
@@ -137,6 +150,43 @@ public class EnemyAI : MonoBehaviour
 
         agent.SetDestination(target.position);
         UpdateLocomotionAnimation(new Vector2(agent.velocity.x, agent.velocity.z).magnitude);
+
+        if (isNyxMelee)
+        {
+            float meleeRange = nyxMeleeCombat.attackRange;
+            Vector3 chestOrigin = transform.position + Vector3.up * nyxMeleeCombat.strikeOriginHeight;
+            Collider targetCol = target.GetComponentInChildren<Collider>();
+            Vector3 closestPt = targetCol != null ? targetCol.ClosestPoint(chestOrigin) : target.position;
+            float meleeDist = Vector3.Distance(chestOrigin, closestPt);
+
+            if (meleeDist <= meleeRange + 0.15f)
+            {
+                agent.updateRotation = false;
+                FaceTarget();
+
+                Vector3 flatToTarget = closestPt - transform.position;
+                flatToTarget.y = 0f;
+                Vector3 flatForward = transform.forward;
+                flatForward.y = 0f;
+                float facingAngle = (flatToTarget.sqrMagnitude > 0.001f && flatForward.sqrMagnitude > 0.001f)
+                    ? Vector3.Angle(flatForward.normalized, flatToTarget.normalized)
+                    : 0f;
+
+                if (meleeDist <= meleeRange &&
+                    facingAngle <= 48f &&
+                    !nyxMeleeCombat.IsOnCooldown &&
+                    HasClearLine(chestOrigin, closestPt))
+                {
+                    nyxMeleeCombat.TryTriggerMeleeSwing();
+                }
+            }
+            else
+            {
+                agent.updateRotation = true;
+            }
+
+            return;
+        }
 
         bool inRange = fighterType == FighterId.Blizz
             ? (distance <= attackRange && distance >= minBallisticRange)

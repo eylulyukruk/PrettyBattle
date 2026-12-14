@@ -26,12 +26,14 @@ namespace PrettyBattle.UI
         [Header("Human Fighter References")]
         [SerializeField] private GameObject lumiPlayer;
         [SerializeField] private GameObject blizzPlayer;
+        [SerializeField] private GameObject nyxPlayer;
         [SerializeField] private GameObject blizzLandingMarker;
         [SerializeField] private ThirdPersonCamera thirdPersonCamera;
 
-        [Header("Character-Specific AI Bot Prefabs (Lumi & Blizz Only — Nyx Excluded)")]
+        [Header("Character-Specific AI Bot Prefabs (Lumi, Blizz & Nyx — Fox Excluded)")]
         [SerializeField] private GameObject botLumiPrefab;
         [SerializeField] private GameObject botBlizzPrefab;
+        [SerializeField] private GameObject botNyxPrefab;
 
         [Header("5 Authoritative AI Bot Slots (0-1: Blue Friendly, 2-4: Red Enemy)")]
         [SerializeField] private BotSlotConfig[] botSlots;
@@ -44,6 +46,7 @@ namespace PrettyBattle.UI
 
         public GameObject BotLumiPrefab => botLumiPrefab;
         public GameObject BotBlizzPrefab => botBlizzPrefab;
+        public GameObject BotNyxPrefab => botNyxPrefab;
         public BotSlotConfig[] BotSlots => botSlots;
 
         private void Awake()
@@ -67,10 +70,12 @@ namespace PrettyBattle.UI
 
         public void ApplySelectedFighter(FighterId fighter)
         {
-            bool useBlizz = fighter == FighterId.Blizz && blizzPlayer != null;
+            bool useNyx = fighter == FighterId.Nyx && nyxPlayer != null;
+            bool useBlizz = !useNyx && fighter == FighterId.Blizz && blizzPlayer != null;
+            bool useLumi = !useNyx && !useBlizz;
 
             if (lumiPlayer != null)
-                lumiPlayer.SetActive(!useBlizz);
+                lumiPlayer.SetActive(useLumi);
 
             if (blizzPlayer != null)
                 blizzPlayer.SetActive(useBlizz);
@@ -78,13 +83,23 @@ namespace PrettyBattle.UI
             if (blizzLandingMarker != null)
                 blizzLandingMarker.SetActive(useBlizz);
 
-            GameObject activePlayer = useBlizz ? blizzPlayer : lumiPlayer;
+            if (nyxPlayer != null)
+                nyxPlayer.SetActive(useNyx);
+
+            GameObject activePlayer = useNyx ? nyxPlayer : (useBlizz ? blizzPlayer : lumiPlayer);
 
             if (thirdPersonCamera == null && Camera.main != null)
                 thirdPersonCamera = Camera.main.GetComponent<ThirdPersonCamera>();
 
             if (thirdPersonCamera != null && activePlayer != null)
                 thirdPersonCamera.target = activePlayer.transform;
+
+            if (activePlayer != null && Camera.main != null)
+            {
+                PlayerMovement pm = activePlayer.GetComponent<PlayerMovement>();
+                if (pm != null && pm.cameraTransform == null)
+                    pm.cameraTransform = Camera.main.transform;
+            }
         }
 
         private void SpawnRosterBots(FighterId[] assignedBots)
@@ -104,7 +119,9 @@ namespace PrettyBattle.UI
                     ? assignedBots[i]
                     : FighterId.Lumi;
 
-                GameObject prefab = assigned == FighterId.Blizz ? botBlizzPrefab : botLumiPrefab;
+                GameObject prefab = assigned == FighterId.Nyx
+                    ? botNyxPrefab
+                    : (assigned == FighterId.Blizz ? botBlizzPrefab : botLumiPrefab);
                 if (prefab == null)
                 {
                     Debug.LogError($"[PrettyBattle] Missing AI prefab for {assigned} in slot {slot.slotName}!");

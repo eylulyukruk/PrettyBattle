@@ -51,6 +51,16 @@ MonoBehaviour:
     playerFootstepVolume: 0.24
     aiFootstepVolume: 0.12
     footstepPitch: 0.95
+  nyxSlashClip: {fileID: 8300000, guid: 7e6ac22863b4c6c4ea8ded12d62a3573, type: 3}
+  nyxSlashVolume: 0.36
+  nyxSlashPitchMin: 1.38
+  nyxSlashPitchMax: 1.48
+  nyxImpactClip: {fileID: 8300000, guid: 07c655e505c2d4d4bb305c207585d4f5, type: 3}
+  nyxImpactVolume: 0.22
+  nyxImpactPitch: 1.22
+  nyxFootstepClip: {fileID: 8300000, guid: a75f7e9eaeed1c14f8fa6a5e99e53914, type: 3}
+  nyxFootstepVolume: 0.24
+  nyxFootstepPitch: 1.12
   aiCombatMinDistance: 4
   aiCombatMaxDistance: 32
   aiFootstepMinDistance: 2.5

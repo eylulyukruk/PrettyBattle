@@ -26,6 +26,10 @@ namespace PrettyBattle.UI
         [SerializeField] private GameObject blizzSelectedBadge;
         [SerializeField] private Image blizzCardOutline;
 
+        [SerializeField] private Button nyxCardButton;
+        [SerializeField] private GameObject nyxSelectedBadge;
+        [SerializeField] private Image nyxCardOutline;
+
         [SerializeField] private Button comingSoonCardButton;
 
         [Header("Center Carousel & Confirmation")]
@@ -42,7 +46,9 @@ namespace PrettyBattle.UI
         [SerializeField] private Image headerAccentImage;
         [SerializeField] private TMP_Text statHealthValue;
         [SerializeField] private TMP_Text statDamageValue;
+        [SerializeField] private TMP_Text statAmmoLabel;
         [SerializeField] private TMP_Text statAmmoValue;
+        [SerializeField] private TMP_Text statReloadLabel;
         [SerializeField] private TMP_Text statReloadValue;
         [SerializeField] private TMP_Text statRangeLabel;
         [SerializeField] private Image[] rangeBarSegments;
@@ -52,6 +58,7 @@ namespace PrettyBattle.UI
         [Header("Visual Colors & Button Sprites")]
         [SerializeField] private Color lumiActiveBorderColor = new Color(1.00f, 0.36f, 0.80f, 1f);
         [SerializeField] private Color blizzActiveBorderColor = new Color(0.20f, 0.86f, 1.00f, 1f);
+        [SerializeField] private Color nyxActiveBorderColor = new Color(0.76f, 0.42f, 1.00f, 1f);
         [SerializeField] private Color inactiveCardBorderColor = new Color(0.24f, 0.30f, 0.60f, 1f);
         [SerializeField] private Sprite selectButtonSprite;
         [SerializeField] private Sprite selectedButtonSprite;
@@ -73,13 +80,20 @@ namespace PrettyBattle.UI
             if (backButton != null) backButton.onClick.AddListener(OnReturnToLobby);
             if (lumiCardButton != null) lumiCardButton.onClick.AddListener(() => { PrettyBattleAudioManager.PlayMenuClick(); ViewFighter(FighterId.Lumi); });
             if (blizzCardButton != null) blizzCardButton.onClick.AddListener(() => { PrettyBattleAudioManager.PlayMenuClick(); ViewFighter(FighterId.Blizz); });
-            if (comingSoonCardButton != null) comingSoonCardButton.interactable = false;
+            if (nyxCardButton != null) nyxCardButton.onClick.AddListener(() => { PrettyBattleAudioManager.PlayMenuClick(); ViewFighter(FighterId.Nyx); });
+            if (comingSoonCardButton != null)
+            {
+                comingSoonCardButton.interactable = false;
+                var nav = comingSoonCardButton.navigation;
+                nav.mode = Navigation.Mode.None;
+                comingSoonCardButton.navigation = nav;
+            }
 
-            if (prevFighterButton != null) prevFighterButton.onClick.AddListener(OnCycleFighter);
-            if (nextFighterButton != null) nextFighterButton.onClick.AddListener(OnCycleFighter);
+            if (prevFighterButton != null) prevFighterButton.onClick.AddListener(() => OnCycleFighter(-1));
+            if (nextFighterButton != null) nextFighterButton.onClick.AddListener(() => OnCycleFighter(1));
             if (selectConfirmButton != null) selectConfirmButton.onClick.AddListener(OnConfirmSelection);
 
-            if (fighterCountText != null) fighterCountText.text = "2 OF 3 AVAILABLE";
+            if (fighterCountText != null) fighterCountText.text = "3 OF 4 AVAILABLE";
             if (levelText != null) levelText.text = $"LV. {GameSessionData.PlayerLevel}";
             if (xpText != null) xpText.text = $"{GameSessionData.PlayerXp} / {GameSessionData.PlayerMaxXp} XP";
 
@@ -92,10 +106,15 @@ namespace PrettyBattle.UI
             RefreshView();
         }
 
-        private void OnCycleFighter()
+        private static readonly FighterId[] PlayableFighters = { FighterId.Lumi, FighterId.Blizz, FighterId.Nyx };
+
+        private void OnCycleFighter(int direction)
         {
             PrettyBattleAudioManager.PlayMenuClick();
-            viewedFighter = viewedFighter == FighterId.Lumi ? FighterId.Blizz : FighterId.Lumi;
+            int curIdx = System.Array.IndexOf(PlayableFighters, viewedFighter);
+            if (curIdx < 0) curIdx = 0;
+            int nextIdx = (curIdx + direction + PlayableFighters.Length) % PlayableFighters.Length;
+            viewedFighter = PlayableFighters[nextIdx];
             RefreshView();
         }
 
@@ -121,8 +140,10 @@ namespace PrettyBattle.UI
 
             if (lumiSelectedBadge != null) lumiSelectedBadge.SetActive(selected == FighterId.Lumi);
             if (blizzSelectedBadge != null) blizzSelectedBadge.SetActive(selected == FighterId.Blizz);
+            if (nyxSelectedBadge != null) nyxSelectedBadge.SetActive(selected == FighterId.Nyx);
             if (lumiCardOutline != null) lumiCardOutline.color = viewedFighter == FighterId.Lumi ? lumiActiveBorderColor : inactiveCardBorderColor;
             if (blizzCardOutline != null) blizzCardOutline.color = viewedFighter == FighterId.Blizz ? blizzActiveBorderColor : inactiveCardBorderColor;
+            if (nyxCardOutline != null) nyxCardOutline.color = viewedFighter == FighterId.Nyx ? nyxActiveBorderColor : inactiveCardBorderColor;
 
             bool isCurrentlySelected = viewedFighter == selected;
             if (selectConfirmLabel != null)
@@ -149,8 +170,10 @@ namespace PrettyBattle.UI
 
             if (statHealthValue != null) statHealthValue.text = meta.Health.ToString();
             if (statDamageValue != null) statDamageValue.text = meta.DamageLabel;
-            if (statAmmoValue != null) statAmmoValue.text = meta.MaxAmmo.ToString();
-            if (statReloadValue != null) statReloadValue.text = meta.ReloadLabel;
+            if (statAmmoLabel != null && !string.IsNullOrEmpty(meta.Stat3Title)) statAmmoLabel.text = meta.Stat3Title;
+            if (statAmmoValue != null) statAmmoValue.text = !string.IsNullOrEmpty(meta.Stat3Value) ? meta.Stat3Value : meta.MaxAmmo.ToString();
+            if (statReloadLabel != null && !string.IsNullOrEmpty(meta.Stat4Title)) statReloadLabel.text = meta.Stat4Title;
+            if (statReloadValue != null) statReloadValue.text = !string.IsNullOrEmpty(meta.Stat4Value) ? meta.Stat4Value : meta.ReloadLabel;
             if (statRangeLabel != null) statRangeLabel.text = meta.RangeLabel;
 
             if (rangeBarSegments != null)

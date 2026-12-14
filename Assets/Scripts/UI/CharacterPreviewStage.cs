@@ -14,6 +14,7 @@ namespace PrettyBattle.UI
         [SerializeField] private Transform turntableRoot;
         [SerializeField] private GameObject lumiModelRoot;
         [SerializeField] private GameObject blizzModelRoot;
+        [SerializeField] private GameObject nyxModelRoot;
         [SerializeField] private Renderer pedestalGlowRenderer;
 
         [Header("Interaction")]
@@ -32,6 +33,7 @@ namespace PrettyBattle.UI
 
             ConfigurePreviewAnimators(lumiModelRoot);
             ConfigurePreviewAnimators(blizzModelRoot);
+            ConfigurePreviewAnimators(nyxModelRoot);
         }
 
         public void ShowFighter(FighterId fighter)
@@ -42,7 +44,13 @@ namespace PrettyBattle.UI
             if (blizzModelRoot != null)
                 blizzModelRoot.SetActive(fighter == FighterId.Blizz);
 
-            ConfigurePreviewAnimators(fighter == FighterId.Blizz ? blizzModelRoot : lumiModelRoot);
+            if (nyxModelRoot != null)
+                nyxModelRoot.SetActive(fighter == FighterId.Nyx);
+
+            GameObject activeRoot = fighter == FighterId.Nyx
+                ? nyxModelRoot
+                : (fighter == FighterId.Blizz ? blizzModelRoot : lumiModelRoot);
+            ConfigurePreviewAnimators(activeRoot);
 
             currentYaw = defaultYaw;
             if (turntableRoot != null)
@@ -99,12 +107,14 @@ namespace PrettyBattle.UI
                     {
                         if (p.type == AnimatorControllerParameterType.Float && p.name == "Speed")
                             anim.SetFloat("Speed", 0f);
-                        else if (p.type == AnimatorControllerParameterType.Trigger && (p.name == "Shoot" || p.name == "Jump"))
+                        else if (p.type == AnimatorControllerParameterType.Trigger && (p.name == "Shoot" || p.name == "Attack" || p.name == "Jump"))
                             anim.ResetTrigger(p.name);
                     }
 
                     if (anim.HasState(0, Animator.StringToHash("Blizz_Armature|Blizz_Idle")))
                         anim.Play("Blizz_Armature|Blizz_Idle", 0, 0f);
+                    else if (anim.HasState(0, Animator.StringToHash("Nyx_Idle")))
+                        anim.Play("Nyx_Idle", 0, 0f);
                 }
             }
         }

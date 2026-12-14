@@ -15,6 +15,8 @@ namespace PrettyBattle.Audio
         [Header("Fighter Identity")]
         public FighterId fighterType = FighterId.Lumi;
         public bool isHumanPlayer = false;
+        [Tooltip("Uses Nyx's dedicated footstep audio config without unlocking Nyx in FighterId.")]
+        public bool useNyxAudioProfile = false;
 
         [Header("Movement Gating")]
         [SerializeField] private float minMoveSpeed = 0.65f;
@@ -110,18 +112,39 @@ namespace PrettyBattle.Audio
         {
             PrettyBattleAudioManager mgr = PrettyBattleAudioManager.EnsureInstance();
             PrettyBattleAudioConfig cfg = mgr != null ? mgr.Config : null;
-            if (cfg == null || !cfg.TryGetFighterProfile(fighterType, out FighterAudioProfile profile))
+            if (cfg == null)
                 return;
 
-            if (profile.footstepClip == null)
+            AudioClip clipToUse;
+            float playerVol;
+            float aiVol;
+            float pitchToUse;
+
+            if ((useNyxAudioProfile || fighterType == FighterId.Nyx) && cfg.nyxFootstepClip != null)
+            {
+                clipToUse = cfg.nyxFootstepClip;
+                playerVol = cfg.nyxFootstepVolume;
+                aiVol = cfg.nyxFootstepVolume * 0.5f;
+                pitchToUse = cfg.nyxFootstepPitch;
+            }
+            else if (cfg.TryGetFighterProfile(fighterType, out FighterAudioProfile profile) && profile.footstepClip != null)
+            {
+                clipToUse = profile.footstepClip;
+                playerVol = profile.playerFootstepVolume;
+                aiVol = profile.aiFootstepVolume;
+                pitchToUse = profile.footstepPitch;
+            }
+            else
+            {
                 return;
+            }
 
             if (footstepSource == null)
             {
                 footstepSource = gameObject.AddComponent<AudioSource>();
             }
 
-            footstepSource.clip = profile.footstepClip;
+            footstepSource.clip = clipToUse;
             footstepSource.loop = true;
             footstepSource.playOnAwake = false;
             footstepSource.dopplerLevel = 0f;
@@ -131,7 +154,7 @@ namespace PrettyBattle.Audio
             {
                 footstepSource.spatialBlend = 0f;
                 footstepSource.priority = 64;
-                targetBaseVolume = profile.playerFootstepVolume;
+                targetBaseVolume = playerVol;
             }
             else
             {
@@ -140,10 +163,10 @@ namespace PrettyBattle.Audio
                 footstepSource.minDistance = Mathf.Max(0.5f, cfg.aiFootstepMinDistance);
                 footstepSource.maxDistance = Mathf.Max(footstepSource.minDistance + 1f, cfg.aiFootstepMaxDistance);
                 footstepSource.priority = 160;
-                targetBaseVolume = profile.aiFootstepVolume;
+                targetBaseVolume = aiVol;
             }
 
-            basePitch = Mathf.Clamp(profile.footstepPitch, 0.5f, 2f);
+            basePitch = Mathf.Clamp(pitchToUse, 0.5f, 2f);
             configured = true;
         }
 

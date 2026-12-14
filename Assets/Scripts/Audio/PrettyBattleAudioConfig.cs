@@ -85,6 +85,18 @@ namespace PrettyBattle.Audio
             }
         };
 
+        [Header("Nyx Melee Audio (Step 65B — Reusable Existing Clips, Inspector-Swappable)")]
+        public AudioClip nyxSlashClip;
+        [Range(0f, 1f)] public float nyxSlashVolume = 0.36f;
+        [Range(0.5f, 2f)] public float nyxSlashPitchMin = 1.38f;
+        [Range(0.5f, 2f)] public float nyxSlashPitchMax = 1.48f;
+        public AudioClip nyxImpactClip;
+        [Range(0f, 1f)] public float nyxImpactVolume = 0.22f;
+        [Range(0.5f, 2f)] public float nyxImpactPitch = 1.22f;
+        public AudioClip nyxFootstepClip;
+        [Range(0f, 1f)] public float nyxFootstepVolume = 0.24f;
+        [Range(0.5f, 2f)] public float nyxFootstepPitch = 1.12f;
+
         [Header("3D Spatial Attenuation")]
         [Min(0.5f)] public float aiCombatMinDistance = 4.0f;
         [Min(2f)] public float aiCombatMaxDistance = 32.0f;

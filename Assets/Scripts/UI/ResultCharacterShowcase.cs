@@ -21,6 +21,7 @@ namespace PrettyBattle.UI
         public Transform turntableRoot;
         public GameObject lumiModel;
         public GameObject blizzModel;
+        public GameObject nyxModel;
 
         [Header("Studio Lighting & Pedestal")]
         public Light keyLight;
@@ -116,6 +117,8 @@ namespace PrettyBattle.UI
         private void ApplyFighterSelection(FighterId fighter)
         {
             bool showLumi = fighter == FighterId.Lumi;
+            bool showBlizz = fighter == FighterId.Blizz;
+            bool showNyx = fighter == FighterId.Nyx;
 
             if (lumiModel != null)
             {
@@ -125,8 +128,14 @@ namespace PrettyBattle.UI
 
             if (blizzModel != null)
             {
-                blizzModel.SetActive(!showLumi);
-                if (!showLumi) ResetPreviewAnimator(blizzModel);
+                blizzModel.SetActive(showBlizz);
+                if (showBlizz) ResetPreviewAnimator(blizzModel);
+            }
+
+            if (nyxModel != null)
+            {
+                nyxModel.SetActive(showNyx);
+                if (showNyx) ResetPreviewAnimator(nyxModel);
             }
         }
 
