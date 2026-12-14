@@ -1,4 +1,5 @@
 
+using PrettyBattle.UI;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -23,6 +24,9 @@ public class PlayerMovement : MonoBehaviour
 
     void Update()
     {
+        if (GameCursorAndPauseManager.IsPaused)
+            return;
+
         if (Keyboard.current == null || cameraTransform == null)
             return;
 

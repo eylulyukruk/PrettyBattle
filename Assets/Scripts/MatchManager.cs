@@ -164,7 +164,7 @@ public class MatchManager : MonoBehaviour
             return;
         }
         Instance = this;
-        Time.timeScale = 1f;
+        GameCursorAndPauseManager.ForceClearPauseForTransition(false);
         remainingRoundTime = Mathf.Max(1f, roundDuration);
         currentPhase = MatchPhase.PreRoundCountdown;
         roundResolved = false;
@@ -198,25 +198,38 @@ public class MatchManager : MonoBehaviour
         }
     }
 
+    private IEnumerator WaitForSecondsPausable(float duration)
+    {
+        float elapsed = 0f;
+        while (elapsed < duration)
+        {
+            if (!GameCursorAndPauseManager.IsPaused)
+            {
+                elapsed += Time.unscaledDeltaTime;
+            }
+            yield return null;
+        }
+    }
+
     private IEnumerator RunPreRoundCountdown()
     {
         currentPhase = MatchPhase.PreRoundCountdown;
         remainingRoundTime = Mathf.Max(1f, roundDuration);
         countdownLabel = "GET READY!";
         NotifyStateChanged();
-        yield return new WaitForSecondsRealtime(getReadyDuration);
+        yield return WaitForSecondsPausable(getReadyDuration);
 
         countdownLabel = "3";
         NotifyStateChanged();
-        yield return new WaitForSecondsRealtime(countdownStepDuration);
+        yield return WaitForSecondsPausable(countdownStepDuration);
 
         countdownLabel = "2";
         NotifyStateChanged();
-        yield return new WaitForSecondsRealtime(countdownStepDuration);
+        yield return WaitForSecondsPausable(countdownStepDuration);
 
         countdownLabel = "1";
         NotifyStateChanged();
-        yield return new WaitForSecondsRealtime(countdownStepDuration);
+        yield return WaitForSecondsPausable(countdownStepDuration);
 
         countdownLabel = "BATTLE!";
         currentPhase = MatchPhase.CombatActive;
@@ -225,7 +238,7 @@ public class MatchManager : MonoBehaviour
         var counts = CountAliveTeams();
         Debug.Log($"Knockout Round {currentRoundNumber} started! Blue: {counts.blueAlive} | Red: {counts.redAlive}");
 
-        yield return new WaitForSecondsRealtime(battleBannerDuration);
+        yield return WaitForSecondsPausable(battleBannerDuration);
         if (currentPhase == MatchPhase.CombatActive)
         {
             countdownLabel = "";
@@ -350,8 +363,7 @@ public class MatchManager : MonoBehaviour
         }
 
         currentPhase = MatchPhase.MatchComplete;
-        Cursor.lockState = CursorLockMode.None;
-        Cursor.visible = true;
+        GameCursorAndPauseManager.ForceClearPauseForTransition(true);
         NotifyStateChanged();
     }
 
@@ -369,7 +381,7 @@ public class MatchManager : MonoBehaviour
         if (isTransitioning) return;
         isTransitioning = true;
         PrettyBattleAudioManager.StopResultAudio();
-        Time.timeScale = 1f;
+        GameCursorAndPauseManager.ForceClearPauseForTransition(false);
         ResetMatchState();
         SceneManager.LoadScene(GameSessionData.SceneCrystalGarden);
     }
@@ -379,9 +391,7 @@ public class MatchManager : MonoBehaviour
         if (isTransitioning) return;
         isTransitioning = true;
         PrettyBattleAudioManager.StopResultAudio();
-        Time.timeScale = 1f;
-        Cursor.lockState = CursorLockMode.None;
-        Cursor.visible = true;
+        GameCursorAndPauseManager.ForceClearPauseForTransition(true);
         ResetMatchState();
         SceneManager.LoadScene(GameSessionData.SceneMainMenu);
     }

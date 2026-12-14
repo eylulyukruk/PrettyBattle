@@ -1,3 +1,4 @@
+using PrettyBattle.UI;
 using UnityEngine;
 
 /// <summary>
@@ -73,7 +74,8 @@ public class BlizzAimController : MonoBehaviour
         if (playerCamera == null)
             playerCamera = Camera.main;
 
-        bool combatAllowed = MatchManager.Instance == null || MatchManager.Instance.IsCombatActive;
+        bool combatAllowed = (MatchManager.Instance == null || MatchManager.Instance.IsCombatActive)
+                             && !GameCursorAndPauseManager.IsPaused;
         bool alive = health == null || health.CurrentHealth > 0f;
 
         if (!combatAllowed || !alive || playerCamera == null || firePoint == null || snowballPrefab == null)

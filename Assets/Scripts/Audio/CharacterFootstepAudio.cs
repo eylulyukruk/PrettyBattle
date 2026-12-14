@@ -174,6 +174,9 @@ namespace PrettyBattle.Audio
         {
             horizontalSpeed = 0f;
 
+            if (GameCursorAndPauseManager.IsPaused)
+                return false;
+
             if (MatchManager.Instance != null && !MatchManager.Instance.IsCombatActive)
                 return false;
 

@@ -83,6 +83,9 @@ public class EnemyAI : MonoBehaviour
 
     private void Update()
     {
+        if (GameCursorAndPauseManager.IsPaused)
+            return;
+
         UpdateMuzzleFlash(Time.deltaTime);
         UpdateAmmoRecharge();
 

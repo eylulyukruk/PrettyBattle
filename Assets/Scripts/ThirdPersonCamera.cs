@@ -1,4 +1,5 @@
 
+using PrettyBattle.UI;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -32,7 +33,10 @@ public class ThirdPersonCamera : MonoBehaviour
 
     void LateUpdate()
     {
-        if (target == null || Mouse.current == null)
+        if (target == null || Mouse.current == null || GameCursorAndPauseManager.IsPaused)
+            return;
+
+        if (MatchManager.Instance != null && MatchManager.Instance.CurrentPhase == MatchPhase.MatchComplete)
             return;
 
         Vector2 mouseDelta = Mouse.current.delta.ReadValue();

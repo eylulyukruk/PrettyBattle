@@ -59,7 +59,15 @@ public class PlayerShooting : MonoBehaviour
 
     private void Update()
     {
+        if (GameCursorAndPauseManager.IsPaused)
+            return;
+
         UpdateAmmoRecharge();
+
+        if (GameCursorAndPauseManager.ShouldSuppressCombatInput)
+        {
+            return;
+        }
 
         if (MatchManager.Instance != null && !MatchManager.Instance.IsCombatActive)
         {
@@ -115,6 +123,9 @@ public class PlayerShooting : MonoBehaviour
 
     public void Shoot()
     {
+        if (GameCursorAndPauseManager.IsPaused)
+            return;
+
         if (MatchManager.Instance != null && !MatchManager.Instance.IsCombatActive)
         {
             return;
@@ -235,9 +246,18 @@ public class PlayerShooting : MonoBehaviour
         if (!showCrosshair ||
             playerCamera == null ||
             !playerCamera.isActiveAndEnabled ||
-            (MatchManager.Instance != null && !MatchManager.Instance.IsCombatActive))
+            GameCursorAndPauseManager.IsPaused)
         {
             return;
+        }
+
+        if (MatchManager.Instance != null)
+        {
+            MatchPhase phase = MatchManager.Instance.CurrentPhase;
+            if (phase != MatchPhase.CombatActive && phase != MatchPhase.PreRoundCountdown)
+            {
+                return;
+            }
         }
 
         float centerX = Screen.width * 0.5f;

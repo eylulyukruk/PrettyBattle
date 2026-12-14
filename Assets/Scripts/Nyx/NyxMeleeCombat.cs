@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using PrettyBattle.Audio;
+using PrettyBattle.UI;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -34,6 +35,13 @@ namespace PrettyBattle.Nyx
         [SerializeField] private float fallbackHitDelay = 0.26f;
         [SerializeField] private float swingTrailDuration = 0.32f;
         [SerializeField] private NyxSlashVfx slashVfx;
+
+        [Header("Minimal Melee Center Marker (Human Nyx Only — No Ammo UI)")]
+        public bool showMeleeCrosshair = true;
+        [SerializeField] private float markerArmLength = 5f;
+        [SerializeField] private float markerGap = 4f;
+        [SerializeField] private float markerThickness = 2f;
+        [SerializeField] private Color markerColor = new Color(0.94f, 0.88f, 1.00f, 0.92f);
 
         private const int MaxOverlapColliders = 24;
 
@@ -83,6 +91,9 @@ namespace PrettyBattle.Nyx
 
         private void Update()
         {
+            if (GameCursorAndPauseManager.IsPaused)
+                return;
+
             if (MatchManager.Instance != null && !MatchManager.Instance.IsCombatActive)
             {
                 if (swingActive)
@@ -119,7 +130,7 @@ namespace PrettyBattle.Nyx
                     slashVfx.SetBladeTrailEmitting(false);
             }
 
-            if (!allowPlayerInput || Mouse.current == null)
+            if (!allowPlayerInput || Mouse.current == null || GameCursorAndPauseManager.ShouldSuppressCombatInput)
                 return;
 
             bool attackPressed = Mouse.current.leftButton.wasPressedThisFrame ||
@@ -198,7 +209,7 @@ namespace PrettyBattle.Nyx
         /// </summary>
         public void ApplyMeleeHit()
         {
-            if (!swingActive || swingHitApplied)
+            if (GameCursorAndPauseManager.IsPaused || !swingActive || swingHitApplied)
                 return;
 
             if (MatchManager.Instance != null && !MatchManager.Instance.IsCombatActive)
@@ -338,6 +349,53 @@ namespace PrettyBattle.Nyx
             }
 
             return true;
+        }
+
+        private void OnGUI()
+        {
+            if (!isHumanPlayer || !showMeleeCrosshair || GameCursorAndPauseManager.IsPaused)
+                return;
+
+            if (health != null && health.CurrentHealth <= 0f)
+                return;
+
+            if (MatchManager.Instance != null)
+            {
+                MatchPhase phase = MatchManager.Instance.CurrentPhase;
+                if (phase != MatchPhase.CombatActive && phase != MatchPhase.PreRoundCountdown)
+                    return;
+            }
+
+            float cx = Screen.width * 0.5f;
+            float cy = Screen.height * 0.5f;
+            float len = Mathf.Max(2f, markerArmLength);
+            float gap = Mathf.Max(1f, markerGap);
+            float thk = Mathf.Max(1f, markerThickness);
+
+            Texture2D px = Texture2D.whiteTexture;
+            Color prev = GUI.color;
+
+            // Subtle dark backing outline for legibility against bright arena stone
+            GUI.color = new Color(0.10f, 0.06f, 0.18f, 0.55f);
+            DrawMeleeCrosshairBars(px, cx, cy, len + 1f, gap - 0.5f, thk + 2f);
+
+            // Crisp pale lavender-white minimal melee direction marker (center dot + 4 compact ticks)
+            GUI.color = markerColor;
+            DrawMeleeCrosshairBars(px, cx, cy, len, gap, thk);
+
+            GUI.color = prev;
+        }
+
+        private static void DrawMeleeCrosshairBars(Texture2D px, float cx, float cy, float len, float gap, float thk)
+        {
+            float half = thk * 0.5f;
+            // Tiny center dot
+            GUI.DrawTexture(new Rect(cx - half, cy - half, thk, thk), px);
+            // Compact horizontal & vertical ticks
+            GUI.DrawTexture(new Rect(cx - gap - len, cy - half, len, thk), px);
+            GUI.DrawTexture(new Rect(cx + gap, cy - half, len, thk), px);
+            GUI.DrawTexture(new Rect(cx - half, cy - gap - len, thk, len), px);
+            GUI.DrawTexture(new Rect(cx - half, cy + gap, thk, len), px);
         }
     }
 }
