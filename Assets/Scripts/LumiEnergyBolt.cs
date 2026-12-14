@@ -1,4 +1,5 @@
 
+using PrettyBattle.Audio;
 using UnityEngine;
 
 [RequireComponent(typeof(Rigidbody))]
@@ -64,6 +65,12 @@ public class LumiEnergyBolt : MonoBehaviour
         // Damage an enemy if it has a Health component.
         if (targetHealth != null)
         {
+            if (targetHealth.CurrentHealth > 0f &&
+                (MatchManager.Instance == null || MatchManager.Instance.IsCombatActive))
+            {
+                PrettyBattleAudioManager.PlayLumiImpact(transform.position);
+            }
+
             targetHealth.TakeDamage(25f);
         }
 

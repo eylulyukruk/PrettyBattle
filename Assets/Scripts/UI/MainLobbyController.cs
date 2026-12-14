@@ -1,3 +1,4 @@
+using PrettyBattle.Audio;
 using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -43,6 +44,7 @@ namespace PrettyBattle.UI
             Cursor.visible = true;
 
             GameSessionData.EnsureInitialized();
+            PrettyBattleAudioManager.EnsureInstance();
 
             if (fightersButton != null) fightersButton.onClick.AddListener(OnOpenFighters);
             if (startBattleButton != null) startBattleButton.onClick.AddListener(OnStartBattle);
@@ -96,29 +98,34 @@ namespace PrettyBattle.UI
 
         private void OnOpenFighters()
         {
+            PrettyBattleAudioManager.PlayMenuClick();
             SceneManager.LoadScene(GameSessionData.SceneCharacterSelection);
         }
 
         private void OnStartBattle()
         {
+            PrettyBattleAudioManager.PlayMenuClick();
             MatchManager.ResetMatchState();
             SceneManager.LoadScene(GameSessionData.SceneCrystalGarden);
         }
 
         private void OnSelectKnockout()
         {
+            PrettyBattleAudioManager.PlayMenuClick();
             if (knockoutCheckmark != null)
                 knockoutCheckmark.SetActive(true);
         }
 
         private void OnOpenSettings()
         {
+            PrettyBattleAudioManager.PlayMenuClick();
             if (settingsOverlay != null)
                 settingsOverlay.SetActive(true);
         }
 
         private void OnCloseSettings()
         {
+            PrettyBattleAudioManager.PlayMenuClick();
             if (settingsOverlay != null)
                 settingsOverlay.SetActive(false);
         }
@@ -142,6 +149,7 @@ namespace PrettyBattle.UI
 
         private void OnQuitGame()
         {
+            PrettyBattleAudioManager.PlayMenuClick();
 #if UNITY_EDITOR
             UnityEditor.EditorApplication.isPlaying = false;
 #else

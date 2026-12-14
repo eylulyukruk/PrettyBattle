@@ -275,6 +275,7 @@ GameObject:
   - component: {fileID: 3483468926324399280}
   - component: {fileID: 5428734021581323722}
   - component: {fileID: 8544249659989872501}
+  - component: {fileID: 8309041481444596729}
   m_Layer: 0
   m_Name: Bot_Lumi
   m_TagString: Untagged
@@ -411,6 +412,24 @@ MonoBehaviour:
   aiMuzzleFlashQuad: {fileID: 0}
   aiMuzzleBurstParticles: {fileID: 0}
   aiMuzzleLight: {fileID: 0}
+--- !u!114 &8309041481444596729
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3287516788266505323}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56198dbf402b84b4fbe36c3199293aa6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PrettyBattle.Audio.CharacterFootstepAudio
+  fighterType: 0
+  isHumanPlayer: 0
+  minMoveSpeed: 0.65
+  referenceMoveSpeed: 5
+  fadeInSpeed: 14
+  fadeOutSpeed: 16
 --- !u!1 &3749954995116146519
 GameObject:
   m_ObjectHideFlags: 0

@@ -332,6 +332,7 @@ GameObject:
   - component: {fileID: 6113338286456637599}
   - component: {fileID: 860300307081241212}
   - component: {fileID: 6345366762829439261}
+  - component: {fileID: 3388275454434467103}
   m_Layer: 0
   m_Name: Bot_Blizz
   m_TagString: Untagged
@@ -468,6 +469,24 @@ MonoBehaviour:
   aiMuzzleFlashQuad: {fileID: 3160934255874551776}
   aiMuzzleBurstParticles: {fileID: 8298588529445974823}
   aiMuzzleLight: {fileID: 3183568677681352369}
+--- !u!114 &3388275454434467103
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2814299768318257160}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56198dbf402b84b4fbe36c3199293aa6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PrettyBattle.Audio.CharacterFootstepAudio
+  fighterType: 1
+  isHumanPlayer: 0
+  minMoveSpeed: 0.65
+  referenceMoveSpeed: 5
+  fadeInSpeed: 14
+  fadeOutSpeed: 16
 --- !u!1 &2829245205973540616
 GameObject:
   m_ObjectHideFlags: 0

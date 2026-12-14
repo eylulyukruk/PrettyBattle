@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using PrettyBattle.Audio;
 using UnityEngine;
 
 public class SnowballProjectile : MonoBehaviour
@@ -168,6 +169,9 @@ public class SnowballProjectile : MonoBehaviour
             Destroy(gameObject);
             return;
         }
+
+        // Play Blizz snowball impact sound ONCE per explosion (never per damaged splash target).
+        PrettyBattleAudioManager.PlayBlizzExplosion(explosionPosition);
 
         Collider[] colliders = Physics.OverlapSphere(
             explosionPosition,

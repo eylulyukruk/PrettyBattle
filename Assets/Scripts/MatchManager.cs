@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using PrettyBattle.Audio;
 using PrettyBattle.UI;
 using UnityEngine;
 using UnityEngine.AI;
@@ -367,6 +368,7 @@ public class MatchManager : MonoBehaviour
     {
         if (isTransitioning) return;
         isTransitioning = true;
+        PrettyBattleAudioManager.StopResultAudio();
         Time.timeScale = 1f;
         ResetMatchState();
         SceneManager.LoadScene(GameSessionData.SceneCrystalGarden);
@@ -376,6 +378,7 @@ public class MatchManager : MonoBehaviour
     {
         if (isTransitioning) return;
         isTransitioning = true;
+        PrettyBattleAudioManager.StopResultAudio();
         Time.timeScale = 1f;
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;

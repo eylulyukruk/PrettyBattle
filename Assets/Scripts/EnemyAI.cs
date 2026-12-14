@@ -1,3 +1,4 @@
+using PrettyBattle.Audio;
 using PrettyBattle.UI;
 using UnityEngine;
 using UnityEngine.AI;
@@ -258,6 +259,7 @@ public class EnemyAI : MonoBehaviour
         }
 
         currentAmmo--;
+        PrettyBattleAudioManager.PlayFighterLaunch(fighterType, false, firePoint.position);
         if (health != null)
             health.NotifyShotFired();
     }

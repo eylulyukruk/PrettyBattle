@@ -1,4 +1,5 @@
 using System.Collections;
+using PrettyBattle.Audio;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -307,6 +308,11 @@ namespace PrettyBattle.UI
             ApplyFinalVisualsStatic(isVictory, blueScore, redScore, xpSummary.RequestedDelta,
                 xpSummary.BeforeLevel, xpSummary.BeforeLevelXp);
 
+            if (isVictory)
+                PrettyBattleAudioManager.PlayVictory();
+            else
+                PrettyBattleAudioManager.PlayDefeat();
+
             if (characterShowcase != null)
             {
                 characterShowcase.ShowCharacter(GameSessionData.SelectedFighter, isVictory);
@@ -394,6 +400,9 @@ namespace PrettyBattle.UI
                 yield break;
             }
 
+            bool didLevelUp = summary.AfterLevel > summary.BeforeLevel;
+            bool levelUpSoundPlayed = false;
+
             float duration = 0.95f;
             float elapsed = 0f;
 
@@ -407,8 +416,20 @@ namespace PrettyBattle.UI
                 int level = Mathf.FloorToInt(currentTotal / GameSessionData.XpPerLevel) + 1;
                 float xpInLevel = currentTotal - ((level - 1) * GameSessionData.XpPerLevel);
 
+                if (didLevelUp && !levelUpSoundPlayed && level > summary.BeforeLevel)
+                {
+                    levelUpSoundPlayed = true;
+                    PrettyBattleAudioManager.PlayLevelUp();
+                }
+
                 SetXpBarDisplay(level, xpInLevel);
                 yield return null;
+            }
+
+            if (didLevelUp && !levelUpSoundPlayed)
+            {
+                levelUpSoundPlayed = true;
+                PrettyBattleAudioManager.PlayLevelUp();
             }
 
             SetXpBarDisplay(summary.AfterLevel, summary.AfterLevelXp);
@@ -453,6 +474,9 @@ namespace PrettyBattle.UI
 
         private void OnPlayAgainClicked()
         {
+            PrettyBattleAudioManager.StopResultAudio();
+            PrettyBattleAudioManager.PlayMenuClick();
+
             if (playAgainButton != null) playAgainButton.interactable = false;
             if (mainMenuButton != null) mainMenuButton.interactable = false;
 
@@ -464,6 +488,9 @@ namespace PrettyBattle.UI
 
         private void OnMainMenuClicked()
         {
+            PrettyBattleAudioManager.StopResultAudio();
+            PrettyBattleAudioManager.PlayMenuClick();
+
             if (playAgainButton != null) playAgainButton.interactable = false;
             if (mainMenuButton != null) mainMenuButton.interactable = false;
 

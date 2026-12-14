@@ -1,4 +1,6 @@
 
+using PrettyBattle.Audio;
+using PrettyBattle.UI;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -218,6 +220,9 @@ public class PlayerShooting : MonoBehaviour
 
         // Spend ammo only when a projectile is created.
         currentAmmo--;
+
+        FighterId firedFighter = snowball != null ? FighterId.Blizz : FighterId.Lumi;
+        PrettyBattleAudioManager.PlayFighterLaunch(firedFighter, true, firePoint.position);
 
         if (health != null)
         {

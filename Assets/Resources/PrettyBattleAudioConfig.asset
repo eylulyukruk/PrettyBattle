@@ -1,0 +1,61 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0a772915c49dd4a47a7c5a9c2da526c4, type: 3}
+  m_Name: PrettyBattleAudioConfig
+  m_EditorClassIdentifier: Assembly-CSharp::PrettyBattle.Audio.PrettyBattleAudioConfig
+  sfxVolume: 1
+  musicVolume: 1
+  menuClickClip: {fileID: 8300000, guid: 11e67c967dd0bcf419c97e948e0b7856, type: 3}
+  menuClickVolume: 0.3
+  menuClickPitch: 1
+  levelUpClip: {fileID: 8300000, guid: 4245f6d0de87a80428123286a77ca2b3, type: 3}
+  levelUpVolume: 0.4
+  levelUpPitch: 1
+  victoryClip: {fileID: 8300000, guid: 0affc7cf61915c549a7ebb860be47347, type: 3}
+  victoryVolume: 0.58
+  defeatClip: {fileID: 8300000, guid: 935ff1afe5810c74aa8b1b434952869f, type: 3}
+  defeatVolume: 0.52
+  fighterProfiles:
+  - fighterId: 0
+    launchClip: {fileID: 8300000, guid: 7e6ac22863b4c6c4ea8ded12d62a3573, type: 3}
+    playerLaunchVolume: 0.35
+    aiLaunchVolume: 0.25
+    launchPitchMin: 1.1
+    launchPitchMax: 1.2
+    impactClip: {fileID: 8300000, guid: 07c655e505c2d4d4bb305c207585d4f5, type: 3}
+    impactVolume: 0.2
+    impactPitch: 1.1
+    footstepClip: {fileID: 8300000, guid: a75f7e9eaeed1c14f8fa6a5e99e53914, type: 3}
+    playerFootstepVolume: 0.24
+    aiFootstepVolume: 0.12
+    footstepPitch: 1.05
+  - fighterId: 1
+    launchClip: {fileID: 8300000, guid: 7e6ac22863b4c6c4ea8ded12d62a3573, type: 3}
+    playerLaunchVolume: 0.4
+    aiLaunchVolume: 0.3
+    launchPitchMin: 0.85
+    launchPitchMax: 0.95
+    impactClip: {fileID: 8300000, guid: 07c655e505c2d4d4bb305c207585d4f5, type: 3}
+    impactVolume: 0.3
+    impactPitch: 0.85
+    footstepClip: {fileID: 8300000, guid: a75f7e9eaeed1c14f8fa6a5e99e53914, type: 3}
+    playerFootstepVolume: 0.24
+    aiFootstepVolume: 0.12
+    footstepPitch: 0.95
+  aiCombatMinDistance: 4
+  aiCombatMaxDistance: 32
+  aiFootstepMinDistance: 2.5
+  aiFootstepMaxDistance: 16
+  maxConcurrentImpacts: 3
+  minImpactInterval: 0.045
+  maxConcurrentAiLaunches: 4
+  minAiLaunchInterval: 0.035

@@ -1,3 +1,4 @@
+using PrettyBattle.Audio;
 using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -66,11 +67,12 @@ namespace PrettyBattle.UI
             Cursor.visible = true;
 
             GameSessionData.EnsureInitialized();
+            PrettyBattleAudioManager.EnsureInstance();
             viewedFighter = GameSessionData.SelectedFighter;
 
             if (backButton != null) backButton.onClick.AddListener(OnReturnToLobby);
-            if (lumiCardButton != null) lumiCardButton.onClick.AddListener(() => ViewFighter(FighterId.Lumi));
-            if (blizzCardButton != null) blizzCardButton.onClick.AddListener(() => ViewFighter(FighterId.Blizz));
+            if (lumiCardButton != null) lumiCardButton.onClick.AddListener(() => { PrettyBattleAudioManager.PlayMenuClick(); ViewFighter(FighterId.Lumi); });
+            if (blizzCardButton != null) blizzCardButton.onClick.AddListener(() => { PrettyBattleAudioManager.PlayMenuClick(); ViewFighter(FighterId.Blizz); });
             if (comingSoonCardButton != null) comingSoonCardButton.interactable = false;
 
             if (prevFighterButton != null) prevFighterButton.onClick.AddListener(OnCycleFighter);
@@ -92,6 +94,7 @@ namespace PrettyBattle.UI
 
         private void OnCycleFighter()
         {
+            PrettyBattleAudioManager.PlayMenuClick();
             viewedFighter = viewedFighter == FighterId.Lumi ? FighterId.Blizz : FighterId.Lumi;
             RefreshView();
         }
@@ -104,6 +107,7 @@ namespace PrettyBattle.UI
 
         private void OnReturnToLobby()
         {
+            PrettyBattleAudioManager.PlayMenuClick();
             SceneManager.LoadScene(GameSessionData.SceneMainMenu);
         }
 
